@@ -545,7 +545,8 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
                 ),
               SessionsSection(
                 title: 'Sesiones incluidas',
-                sessions: candidateSessions,
+                items: candidateSessions,
+                startOf: (s) => s.startDatetime,
                 cardBuilder: _buildSessionTile,
               ),
               const SizedBox(height: 90),

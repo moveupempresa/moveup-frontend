@@ -1,56 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-import '../models/session.dart';
 import 'day_circle.dart';
 
 enum _SessionsViewMode { list, calendar }
 
-class SessionsSection extends StatefulWidget {
-  final List<Session> sessions;
-  final Widget Function(Session session) cardBuilder;
+/// List/calendar toggle for any dated, session-like item - generic so it
+/// also works for not-yet-saved session drafts (e.g. a recurring-schedule
+/// preview), not just the real [Session] model.
+class SessionsSection<T> extends StatefulWidget {
+  final List<T> items;
+  final DateTime Function(T item) startOf;
+  final Widget Function(T item) cardBuilder;
   final String title;
 
   const SessionsSection({
     super.key,
-    required this.sessions,
+    required this.items,
+    required this.startOf,
     required this.cardBuilder,
     this.title = 'Sesiones',
   });
 
   @override
-  State<SessionsSection> createState() => SessionsSectionState();
+  State<SessionsSection<T>> createState() => SessionsSectionState<T>();
 }
 
-class SessionsSectionState extends State<SessionsSection> {
+class SessionsSectionState<T> extends State<SessionsSection<T>> {
   _SessionsViewMode _viewMode = _SessionsViewMode.list;
   late DateTime _focusedDay = _initialFocusedDay;
   DateTime? _selectedDay;
 
   DateTime get _initialFocusedDay {
-    if (widget.sessions.isEmpty) return DateTime.now();
-    final sorted = [...widget.sessions]
-      ..sort((a, b) => a.startDatetime.compareTo(b.startDatetime));
-    return _dayKey(sorted.first.startDatetime);
+    if (widget.items.isEmpty) return DateTime.now();
+    final sorted = [...widget.items]
+      ..sort((a, b) => widget.startOf(a).compareTo(widget.startOf(b)));
+    return _dayKey(widget.startOf(sorted.first));
   }
 
   // table_calendar requires firstDay <= focusedDay <= lastDay, so the range
-  // must stretch to cover every session's date, not just a fixed window
-  // around today.
+  // must stretch to cover every item's date, not just a fixed window around
+  // today.
   DateTime get _calendarFirstDay {
     final base = DateTime.now().subtract(const Duration(days: 365));
-    if (widget.sessions.isEmpty) return base;
-    final earliest = widget.sessions
-        .map((s) => _dayKey(s.startDatetime))
+    if (widget.items.isEmpty) return base;
+    final earliest = widget.items
+        .map((i) => _dayKey(widget.startOf(i)))
         .reduce((a, b) => a.isBefore(b) ? a : b);
     return earliest.isBefore(base) ? earliest : base;
   }
 
   DateTime get _calendarLastDay {
     final base = DateTime.now().add(const Duration(days: 365 * 2));
-    if (widget.sessions.isEmpty) return base;
-    final latest = widget.sessions
-        .map((s) => _dayKey(s.startDatetime))
+    if (widget.items.isEmpty) return base;
+    final latest = widget.items
+        .map((i) => _dayKey(widget.startOf(i)))
         .reduce((a, b) => a.isAfter(b) ? a : b);
     return latest.isAfter(base) ? latest : base;
   }
@@ -67,17 +71,17 @@ class SessionsSectionState extends State<SessionsSection> {
   // read the y/m/d fields directly instead.
   DateTime _calendarDayKey(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
-  Map<DateTime, List<Session>> _groupByDay(List<Session> sessions) {
-    final map = <DateTime, List<Session>>{};
-    for (final s in sessions) {
-      map.putIfAbsent(_dayKey(s.startDatetime), () => []).add(s);
+  Map<DateTime, List<T>> _groupByDay(List<T> items) {
+    final map = <DateTime, List<T>>{};
+    for (final item in items) {
+      map.putIfAbsent(_dayKey(widget.startOf(item)), () => []).add(item);
     }
     return map;
   }
 
   @override
   Widget build(BuildContext context) {
-    final sessions = widget.sessions;
+    final items = widget.items;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,13 +89,13 @@ class SessionsSectionState extends State<SessionsSection> {
         Row(
           children: [
             Text(
-              sessions.isEmpty
+              items.isEmpty
                   ? widget.title
-                  : '${widget.title} (${sessions.length})',
+                  : '${widget.title} (${items.length})',
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const Spacer(),
-            if (sessions.isNotEmpty)
+            if (items.isNotEmpty)
               ToggleButtons(
                 borderRadius: BorderRadius.circular(8),
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 28),
@@ -112,7 +116,7 @@ class SessionsSectionState extends State<SessionsSection> {
           ],
         ),
         const SizedBox(height: 8),
-        if (sessions.isEmpty)
+        if (items.isEmpty)
           Text(
             'Sin sesiones',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -121,36 +125,36 @@ class SessionsSectionState extends State<SessionsSection> {
             ),
           )
         else if (_viewMode == _SessionsViewMode.list)
-          _buildList(sessions)
+          _buildList(items)
         else
-          _buildCalendar(context, sessions),
+          _buildCalendar(context, items),
       ],
     );
   }
 
-  Widget _buildList(List<Session> sessions) {
-    if (sessions.length > 3) {
+  Widget _buildList(List<T> items) {
+    if (items.length > 3) {
       return Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.zero,
           title: const Text('Ver sesiones'),
-          children: sessions.map(widget.cardBuilder).toList(),
+          children: items.map(widget.cardBuilder).toList(),
         ),
       );
     }
-    return Column(children: sessions.map(widget.cardBuilder).toList());
+    return Column(children: items.map(widget.cardBuilder).toList());
   }
 
-  Widget _buildCalendar(BuildContext context, List<Session> sessions) {
-    final sessionsByDay = _groupByDay(sessions);
+  Widget _buildCalendar(BuildContext context, List<T> items) {
+    final itemsByDay = _groupByDay(items);
     final selectedDay = _selectedDay ?? _calendarDayKey(_focusedDay);
-    final selectedSessions = sessionsByDay[selectedDay] ?? const <Session>[];
+    final selectedItems = itemsByDay[selectedDay] ?? const [];
 
     return Column(
       children: [
-        TableCalendar<Session>(
+        TableCalendar<T>(
           firstDay: _calendarFirstDay,
           lastDay: _calendarLastDay,
           focusedDay: _focusedDay,
@@ -158,8 +162,7 @@ class SessionsSectionState extends State<SessionsSection> {
           startingDayOfWeek: StartingDayOfWeek.monday,
           selectedDayPredicate: (day) =>
               isSameDay(_selectedDay ?? _focusedDay, day),
-          eventLoader: (day) =>
-              sessionsByDay[_calendarDayKey(day)] ?? const <Session>[],
+          eventLoader: (day) => itemsByDay[_calendarDayKey(day)] ?? const [],
           onDaySelected: (selected, focused) {
             setState(() {
               _selectedDay = _calendarDayKey(selected);
@@ -181,11 +184,10 @@ class SessionsSectionState extends State<SessionsSection> {
               shape: BoxShape.circle,
             ),
           ),
-          calendarBuilders: CalendarBuilders<Session>(
+          calendarBuilders: CalendarBuilders<T>(
             defaultBuilder: (context, day, focusedDay) {
-              final daySessions =
-                  sessionsByDay[_calendarDayKey(day)] ?? const <Session>[];
-              if (daySessions.isEmpty) return null;
+              final dayItems = itemsByDay[_calendarDayKey(day)] ?? const [];
+              if (dayItems.isEmpty) return null;
               return Center(
                 child: DayCircle(
                   day: day.day,
@@ -200,7 +202,7 @@ class SessionsSectionState extends State<SessionsSection> {
           ),
         ),
         const SizedBox(height: 12),
-        if (selectedSessions.isEmpty)
+        if (selectedItems.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
@@ -211,7 +213,7 @@ class SessionsSectionState extends State<SessionsSection> {
             ),
           )
         else
-          Column(children: selectedSessions.map(widget.cardBuilder).toList()),
+          Column(children: selectedItems.map(widget.cardBuilder).toList()),
       ],
     );
   }

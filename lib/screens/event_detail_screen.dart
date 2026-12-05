@@ -481,7 +481,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 // students now reach via PackDetailScreen.
                 if (isOwner || !event.reservationEnabled)
                   SessionsSection(
-                    sessions: sessions,
+                    items: sessions,
+                    startOf: (s) => s.startDatetime,
                     cardBuilder: (s) => _buildSessionCard(
                       s,
                       event.id,

@@ -14,6 +14,7 @@ import '../services/event_service.dart';
 import '../services/pack_service.dart';
 import '../services/session_service.dart';
 import '../widgets/country_city_picker.dart';
+import '../widgets/sessions_section.dart';
 import '../widgets/video_player_view.dart';
 
 /// Suggested styles grouped by category, shown as selectable chips - the
@@ -2793,19 +2794,22 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
               ),
             ),
             Expanded(
-              child: ListView.separated(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: sessions.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, i) {
-                  final s = sessions[i];
-                  return ListTile(
-                    title: Text(s.name),
-                    subtitle: Text(
-                      '${_formatFullDatetime(s.startDatetime)} → ${_formatFullDatetime(s.endDatetime)}',
+                child: SessionsSection<_SessionDraft>(
+                  title: 'Sesiones generadas',
+                  items: sessions,
+                  startOf: (s) => s.startDatetime,
+                  cardBuilder: (s) => Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      title: Text(s.name),
+                      subtitle: Text(
+                        '${_formatFullDatetime(s.startDatetime)} → ${_formatFullDatetime(s.endDatetime)}',
+                      ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
             Padding(
