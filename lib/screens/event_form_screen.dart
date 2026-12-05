@@ -1817,30 +1817,31 @@ class _EventFormScreenState extends State<EventFormScreen> {
         children: [
           _label('Sesiones'),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _openSessionSheet(),
-                  icon: const Icon(Icons.event_outlined),
-                  label: const Text('Fecha específica'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _ActionOptionCard(
+                    icon: Icons.event_outlined,
+                    title: 'Fecha específica',
+                    subtitle:
+                        'Añade sesiones con fecha y hora propias, una a una',
+                    onTap: () => _openSessionSheet(),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _openRecurringSchedule,
-                  icon: const Icon(Icons.repeat),
-                  label: const Text('Horario recurrente'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _ActionOptionCard(
+                    icon: Icons.repeat,
+                    title: 'Horario recurrente',
+                    subtitle:
+                        'Define un horario semanal y genera varias sesiones a la vez',
+                    onTap: _openRecurringSchedule,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (_sessions.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -2171,6 +2172,62 @@ class _InfoSection extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// A tappable card with an icon, a title and a short explanation - used for
+/// one-off actions that need a bit more context than a plain button label
+/// (e.g. choosing how to create sessions), as opposed to [_ReservationCard]
+/// which represents a persistent selected/unselected choice.
+class _ActionOptionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _ActionOptionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colorScheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: colorScheme.primary),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
