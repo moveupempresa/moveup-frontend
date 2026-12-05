@@ -1817,31 +1817,19 @@ class _EventFormScreenState extends State<EventFormScreen> {
         children: [
           _label('Sesiones'),
           const SizedBox(height: 12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _ActionOptionCard(
-                    icon: Icons.event_outlined,
-                    title: 'Fecha específica',
-                    subtitle:
-                        'Añade sesiones con fecha y hora propias, una a una',
-                    onTap: () => _openSessionSheet(),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _ActionOptionCard(
-                    icon: Icons.repeat,
-                    title: 'Horario recurrente',
-                    subtitle:
-                        'Define un horario semanal y genera varias sesiones a la vez',
-                    onTap: _openRecurringSchedule,
-                  ),
-                ),
-              ],
-            ),
+          _ActionOptionCard(
+            icon: Icons.event_outlined,
+            title: 'Fecha específica',
+            subtitle: 'Añade sesiones con fecha y hora propias, una a una',
+            onTap: () => _openSessionSheet(),
+          ),
+          const SizedBox(height: 12),
+          _ActionOptionCard(
+            icon: Icons.repeat,
+            title: 'Horario recurrente',
+            subtitle:
+                'Define un horario semanal y genera varias sesiones a la vez',
+            onTap: _openRecurringSchedule,
           ),
           if (_sessions.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -2206,24 +2194,31 @@ class _ActionOptionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: colorScheme.outlineVariant),
         ),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: colorScheme.primary),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
