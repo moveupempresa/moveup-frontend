@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -175,6 +176,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
   String _selectedCity = '';
   bool? _reservationChoice;
   bool _requiresPhoneNumber = false;
+  bool _includeTerms = false;
+  File? _termsPdfFile;
+  bool _removeTermsPdf = false;
   bool _isSubmitting = false;
   bool _isSavingDraft = false;
 
@@ -212,6 +216,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       _styles.addAll(event.style);
       _reservationChoice = event.reservationEnabled;
       _requiresPhoneNumber = event.requiresPhoneNumber;
+      _includeTerms = event.termsUrl != null;
       _eventType = event.eventType;
       _customEventTypeController.text = event.customEventType ?? '';
       _locationType = event.locationType;
@@ -316,6 +321,37 @@ class _EventFormScreenState extends State<EventFormScreen> {
   bool get _hasEffectiveCoverVideo =>
       _coverVideoFile != null ||
       (_isEditing && !_removeCoverVideo && widget.event!.coverVideoUrl != null);
+
+  bool get _hasEffectiveTerms =>
+      _termsPdfFile != null ||
+      (_isEditing && !_removeTermsPdf && widget.event!.termsUrl != null);
+
+  Future<void> _pickTermsPdf() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    setState(() {
+      _termsPdfFile = File(path);
+      _removeTermsPdf = false;
+    });
+  }
+
+  void _clearTermsPdf() {
+    setState(() {
+      _termsPdfFile = null;
+      if (_isEditing) _removeTermsPdf = true;
+    });
+  }
+
+  void _setIncludeTerms(bool value) {
+    setState(() {
+      _includeTerms = value;
+      if (!value) _clearTermsPdf();
+    });
+  }
 
   Widget _buildCoverSlot({
     required bool hasMedia,
@@ -1343,8 +1379,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
           country: _selectedCountry,
           coverImageFile: _coverImageFile,
           coverVideoFile: _coverVideoFile,
+          termsPdfFile: _termsPdfFile,
           removeCoverImage: _removeCoverImage,
           removeCoverVideo: _removeCoverVideo,
+          removeTermsPdf: _removeTermsPdf,
           reservationEnabled: _reservationChoice ?? false,
           requiresPhoneNumber: _requiresPhoneNumber,
           eventType: _eventType,
@@ -1366,6 +1404,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
           country: _selectedCountry,
           coverImageFile: _coverImageFile,
           coverVideoFile: _coverVideoFile,
+          termsPdfFile: _termsPdfFile,
           reservationEnabled: _reservationChoice ?? false,
           requiresPhoneNumber: _requiresPhoneNumber,
           status: status,
@@ -2054,6 +2093,45 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   ),
                 );
               }),
+          ],
+          const SizedBox(height: 24),
+          const Divider(),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Términos y condiciones'),
+            subtitle: const Text(
+              'Sube un PDF con tus términos y condiciones para este evento',
+            ),
+            value: _includeTerms,
+            onChanged: (v) => _setIncludeTerms(v),
+          ),
+          if (_includeTerms) ...[
+            const SizedBox(height: 8),
+            if (_hasEffectiveTerms)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: Text(
+                    _termsPdfFile != null
+                        ? _termsPdfFile!.path.split(RegExp(r'[\\/]')).last
+                        : 'PDF ya subido',
+                  ),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: _clearTermsPdf,
+                  ),
+                ),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: _pickTermsPdf,
+                icon: const Icon(Icons.upload_file_outlined),
+                label: const Text('Subir PDF'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+              ),
           ],
         ],
       ),

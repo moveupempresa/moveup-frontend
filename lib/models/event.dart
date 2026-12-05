@@ -78,6 +78,7 @@ class Event {
   final bool requiresPhoneNumber;
   final String? coverImageUrl;
   final String? coverVideoUrl;
+  final String? termsUrl;
   final EventStatus status;
   final DateTime? publishedAt;
   final DateTime createdAt;
@@ -105,6 +106,7 @@ class Event {
     this.requiresPhoneNumber = false,
     this.coverImageUrl,
     this.coverVideoUrl,
+    this.termsUrl,
     required this.status,
     this.publishedAt,
     required this.createdAt,
@@ -154,6 +156,7 @@ class Event {
     requiresPhoneNumber: json['requiresPhoneNumber'] as bool? ?? false,
     coverImageUrl: json['coverImageUrl'] as String?,
     coverVideoUrl: json['coverVideoUrl'] as String?,
+    termsUrl: json['termsUrl'] as String?,
     status: EventStatus.fromValue(json['status'] as String),
     publishedAt: json['publishedAt'] != null
         ? DateTime.parse(json['publishedAt'] as String)

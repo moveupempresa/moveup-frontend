@@ -19,6 +19,7 @@ class EventService {
     required String country,
     File? coverImageFile,
     File? coverVideoFile,
+    File? termsPdfFile,
     bool reservationEnabled = false,
     bool requiresPhoneNumber = false,
     EventStatus status = EventStatus.draft,
@@ -63,6 +64,15 @@ class EventService {
           ),
         );
       }
+      if (termsPdfFile != null) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'termsPdf',
+            termsPdfFile.path,
+            contentType: MediaType('application', 'pdf'),
+          ),
+        );
+      }
 
       final streamed = await request.send().timeout(
         const Duration(seconds: 60),
@@ -89,8 +99,10 @@ class EventService {
     String? country,
     File? coverImageFile,
     File? coverVideoFile,
+    File? termsPdfFile,
     bool removeCoverImage = false,
     bool removeCoverVideo = false,
+    bool removeTermsPdf = false,
     bool? reservationEnabled,
     bool? requiresPhoneNumber,
     EventType? eventType,
@@ -128,6 +140,7 @@ class EventService {
       if (status != null) request.fields['status'] = status.value;
       if (removeCoverImage) request.fields['removeCoverImage'] = 'true';
       if (removeCoverVideo) request.fields['removeCoverVideo'] = 'true';
+      if (removeTermsPdf) request.fields['removeTermsPdf'] = 'true';
 
       if (coverImageFile != null) {
         request.files.add(
@@ -144,6 +157,15 @@ class EventService {
             'coverVideo',
             coverVideoFile.path,
             contentType: _mediaTypeFromPath(coverVideoFile.path),
+          ),
+        );
+      }
+      if (termsPdfFile != null) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'termsPdf',
+            termsPdfFile.path,
+            contentType: MediaType('application', 'pdf'),
           ),
         );
       }
