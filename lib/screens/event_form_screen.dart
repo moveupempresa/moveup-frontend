@@ -2190,14 +2190,13 @@ class _ActionOptionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
+          color: colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: colorScheme.primary),
+            Icon(icon, color: colorScheme.onPrimaryContainer),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -2208,14 +2207,17 @@ class _ActionOptionCard extends StatelessWidget {
                     title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
+                      color: colorScheme.onPrimaryContainer,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onPrimaryContainer.withValues(
+                        alpha: 0.75,
+                      ),
+                    ),
                   ),
                 ],
               ),
