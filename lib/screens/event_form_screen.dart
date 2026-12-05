@@ -174,6 +174,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   String _selectedCountry = '';
   String _selectedCity = '';
   bool? _reservationChoice;
+  bool _requiresPhoneNumber = false;
   bool _isSubmitting = false;
   bool _isSavingDraft = false;
 
@@ -210,6 +211,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       _descriptionController.text = event.description;
       _styles.addAll(event.style);
       _reservationChoice = event.reservationEnabled;
+      _requiresPhoneNumber = event.requiresPhoneNumber;
       _eventType = event.eventType;
       _customEventTypeController.text = event.customEventType ?? '';
       _locationType = event.locationType;
@@ -1344,6 +1346,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
           removeCoverImage: _removeCoverImage,
           removeCoverVideo: _removeCoverVideo,
           reservationEnabled: _reservationChoice ?? false,
+          requiresPhoneNumber: _requiresPhoneNumber,
           eventType: _eventType,
           customEventType: _eventType == EventType.other
               ? _customEventTypeController.text.trim()
@@ -1364,6 +1367,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
           coverImageFile: _coverImageFile,
           coverVideoFile: _coverVideoFile,
           reservationEnabled: _reservationChoice ?? false,
+          requiresPhoneNumber: _requiresPhoneNumber,
           status: status,
           eventType: _eventType,
           customEventType: _eventType == EventType.other
@@ -1982,7 +1986,17 @@ class _EventFormScreenState extends State<EventFormScreen> {
             onTap: () => _setReservationChoice(true),
           ),
           if (_reservationChoice == true) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Solicitar número de teléfono'),
+              subtitle: const Text(
+                'Pide el teléfono del alumno al hacer la reserva',
+              ),
+              value: _requiresPhoneNumber,
+              onChanged: (v) => setState(() => _requiresPhoneNumber = v),
+            ),
+            const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

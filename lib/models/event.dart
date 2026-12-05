@@ -75,6 +75,7 @@ class Event {
   final LocationType locationType;
   final EventVisibility visibility;
   final bool reservationEnabled;
+  final bool requiresPhoneNumber;
   final String? coverImageUrl;
   final String? coverVideoUrl;
   final EventStatus status;
@@ -101,6 +102,7 @@ class Event {
     required this.locationType,
     required this.visibility,
     required this.reservationEnabled,
+    this.requiresPhoneNumber = false,
     this.coverImageUrl,
     this.coverVideoUrl,
     required this.status,
@@ -149,6 +151,7 @@ class Event {
     locationType: LocationType.fromValue(json['locationType'] as String),
     visibility: EventVisibility.fromValue(json['visibility'] as String),
     reservationEnabled: json['reservationEnabled'] as bool,
+    requiresPhoneNumber: json['requiresPhoneNumber'] as bool? ?? false,
     coverImageUrl: json['coverImageUrl'] as String?,
     coverVideoUrl: json['coverVideoUrl'] as String?,
     status: EventStatus.fromValue(json['status'] as String),

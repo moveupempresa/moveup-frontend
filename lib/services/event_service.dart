@@ -20,6 +20,7 @@ class EventService {
     File? coverImageFile,
     File? coverVideoFile,
     bool reservationEnabled = false,
+    bool requiresPhoneNumber = false,
     EventStatus status = EventStatus.draft,
     EventType? eventType,
     String? customEventType,
@@ -37,6 +38,7 @@ class EventService {
       request.fields['city'] = city;
       request.fields['country'] = country;
       request.fields['reservationEnabled'] = reservationEnabled.toString();
+      request.fields['requiresPhoneNumber'] = requiresPhoneNumber.toString();
       request.fields['status'] = status.value;
       if (eventType != null) request.fields['eventType'] = eventType.value;
       if (customEventType != null) {
@@ -90,6 +92,7 @@ class EventService {
     bool removeCoverImage = false,
     bool removeCoverVideo = false,
     bool? reservationEnabled,
+    bool? requiresPhoneNumber,
     EventType? eventType,
     String? customEventType,
     LocationType? locationType,
@@ -110,6 +113,9 @@ class EventService {
       if (country != null) request.fields['country'] = country;
       if (reservationEnabled != null) {
         request.fields['reservationEnabled'] = reservationEnabled.toString();
+      }
+      if (requiresPhoneNumber != null) {
+        request.fields['requiresPhoneNumber'] = requiresPhoneNumber.toString();
       }
       if (eventType != null) request.fields['eventType'] = eventType.value;
       if (customEventType != null) {
