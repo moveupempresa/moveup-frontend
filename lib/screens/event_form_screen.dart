@@ -62,6 +62,39 @@ class _SessionDraft {
   );
 }
 
+/// A weekly recurrence template (day of week + time range) used to generate
+/// several concrete [_SessionDraft]s at once over a date range, instead of
+/// adding each session one by one with a specific date.
+class _WeeklySlotDraft {
+  int weekday; // DateTime.monday (1) .. DateTime.sunday (7)
+  String name;
+  TimeOfDay startTime;
+  TimeOfDay endTime;
+  String address;
+  bool isUnlimitedCapacity;
+  int? capacity;
+
+  _WeeklySlotDraft({
+    required this.weekday,
+    required this.name,
+    required this.startTime,
+    required this.endTime,
+    required this.address,
+    required this.isUnlimitedCapacity,
+    this.capacity,
+  });
+}
+
+const _weekdayLabels = {
+  DateTime.monday: 'Lunes',
+  DateTime.tuesday: 'Martes',
+  DateTime.wednesday: 'Miércoles',
+  DateTime.thursday: 'Jueves',
+  DateTime.friday: 'Viernes',
+  DateTime.saturday: 'Sábado',
+  DateTime.sunday: 'Domingo',
+};
+
 class _PackDraft {
   String? id;
   String name;
@@ -372,6 +405,53 @@ class _EventFormScreenState extends State<EventFormScreen> {
       return;
     }
     setState(() => _reservationChoice = value);
+  }
+
+  // Adding a brand-new session offers a choice between the existing
+  // specific-date flow and generating several sessions at once from a
+  // weekly recurrence. Editing an existing session always uses the
+  // specific-date sheet, regardless of how it was originally created.
+  Future<void> _chooseSessionCreationMode() async {
+    final mode = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.event_outlined),
+              title: const Text('Fecha específica'),
+              subtitle: const Text(
+                'Añade una o varias sesiones con fechas y horarios personalizados',
+              ),
+              onTap: () => Navigator.pop(ctx, 'specific'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.repeat),
+              title: const Text('Horario recurrente'),
+              subtitle: const Text(
+                'Configura un horario semanal y repítelo automáticamente',
+              ),
+              onTap: () => Navigator.pop(ctx, 'recurring'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || mode == null) return;
+
+    if (mode == 'specific') {
+      await _openSessionSheet();
+      return;
+    }
+
+    final generated = await Navigator.of(context).push<List<_SessionDraft>>(
+      MaterialPageRoute(builder: (_) => const _RecurringScheduleScreen()),
+    );
+    if (generated != null && generated.isNotEmpty) {
+      setState(() => _sessions.addAll(generated));
+    }
   }
 
   Future<void> _openSessionSheet({_SessionDraft? existing}) async {
@@ -1777,7 +1857,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
               _label('Sesiones'),
               if (_sessions.isNotEmpty)
                 TextButton.icon(
-                  onPressed: () => _openSessionSheet(),
+                  onPressed: _chooseSessionCreationMode,
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('Añadir'),
                 ),
@@ -1786,7 +1866,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
           const SizedBox(height: 8),
           if (_sessions.isEmpty)
             OutlinedButton.icon(
-              onPressed: () => _openSessionSheet(),
+              onPressed: _chooseSessionCreationMode,
               icon: const Icon(Icons.calendar_month_outlined),
               label: const Text('Añadir sesión'),
               style: OutlinedButton.styleFrom(
@@ -2169,6 +2249,548 @@ class _ReservationCard extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: selected ? colorScheme.primary : colorScheme.onSurface,
                 fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _formatFullDatetime(DateTime dt) =>
+    '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+/// Configures a weekly recurrence (day of week + time range, repeated over
+/// a date range) and generates the matching list of [_SessionDraft]s, shown
+/// as a preview before the caller adds them to the event's session list.
+class _RecurringScheduleScreen extends StatefulWidget {
+  const _RecurringScheduleScreen();
+
+  @override
+  State<_RecurringScheduleScreen> createState() =>
+      _RecurringScheduleScreenState();
+}
+
+class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
+  DateTime? _rangeStart;
+  DateTime? _rangeEnd;
+  final List<_WeeklySlotDraft> _slots = [];
+  List<_SessionDraft>? _preview;
+
+  String _fmtDate(DateTime? d) =>
+      d == null ? 'Seleccionar' : '${d.day}/${d.month}/${d.year}';
+
+  String _fmtTime(TimeOfDay t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  int _timeOfDayToMinutes(TimeOfDay t) => t.hour * 60 + t.minute;
+
+  Future<void> _pickRangeStart() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _rangeStart ?? DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      locale: const Locale('es', 'ES'),
+    );
+    if (date == null) return;
+    setState(() {
+      _rangeStart = date;
+      if (_rangeEnd != null && _rangeEnd!.isBefore(date)) _rangeEnd = null;
+    });
+  }
+
+  Future<void> _pickRangeEnd() async {
+    final firstDate = _rangeStart ?? DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _rangeEnd ?? firstDate,
+      firstDate: firstDate,
+      lastDate: firstDate.add(const Duration(days: 365 * 2)),
+      locale: const Locale('es', 'ES'),
+    );
+    if (date == null) return;
+    setState(() => _rangeEnd = date);
+  }
+
+  void _removeSlot(_WeeklySlotDraft slot) =>
+      setState(() => _slots.remove(slot));
+
+  Future<void> _openSlotSheet({_WeeklySlotDraft? existing}) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final addressCtrl = TextEditingController(text: existing?.address ?? '');
+    final capacityCtrl = TextEditingController(
+      text: existing?.capacity != null ? existing!.capacity.toString() : '',
+    );
+    int weekday = existing?.weekday ?? DateTime.monday;
+    TimeOfDay? startTime = existing?.startTime;
+    TimeOfDay? endTime = existing?.endTime;
+    bool isUnlimited = existing?.isUnlimitedCapacity ?? true;
+    List<AddressSuggestion> addressSuggestions = [];
+    Timer? addressDebounce;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            Future<void> pickStartTime() async {
+              final time = await showTimePicker(
+                context: ctx,
+                initialTime: startTime ?? TimeOfDay.now(),
+                initialEntryMode: TimePickerEntryMode.inputOnly,
+              );
+              if (time == null) return;
+              setSheetState(() => startTime = time);
+            }
+
+            Future<void> pickEndTime() async {
+              final time = await showTimePicker(
+                context: ctx,
+                initialTime: endTime ?? TimeOfDay.now(),
+                initialEntryMode: TimePickerEntryMode.inputOnly,
+              );
+              if (time == null) return;
+              setSheetState(() => endTime = time);
+            }
+
+            void onAddressChanged(String value) {
+              setSheetState(() {});
+              addressDebounce?.cancel();
+              addressDebounce = Timer(
+                const Duration(milliseconds: 400),
+                () async {
+                  final results = await AddressService.search(value);
+                  if (ctx.mounted) {
+                    setSheetState(() => addressSuggestions = results);
+                  }
+                },
+              );
+            }
+
+            void selectAddress(AddressSuggestion suggestion) {
+              addressCtrl.text = suggestion.displayName;
+              setSheetState(() => addressSuggestions = []);
+            }
+
+            final capacityValid =
+                isUnlimited ||
+                (capacityCtrl.text.trim().isNotEmpty &&
+                    int.tryParse(capacityCtrl.text.trim()) != null &&
+                    int.parse(capacityCtrl.text.trim()) > 0);
+            final nameEmpty = nameCtrl.text.trim().isEmpty;
+            final addressEmpty = addressCtrl.text.trim().isEmpty;
+            final timeInvalid =
+                startTime == null ||
+                endTime == null ||
+                _timeOfDayToMinutes(endTime!) <=
+                    _timeOfDayToMinutes(startTime!);
+
+            final canSave =
+                !nameEmpty && !addressEmpty && !timeInvalid && capacityValid;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(
+                left: 24,
+                right: 24,
+                top: 24,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    existing == null ? 'Nuevo horario' : 'Editar horario',
+                    style: Theme.of(ctx).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Día de la semana',
+                    style: Theme.of(ctx).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: _weekdayLabels.entries
+                        .map(
+                          (e) => ChoiceChip(
+                            label: Text(e.value),
+                            selected: weekday == e.key,
+                            onSelected: (_) =>
+                                setSheetState(() => weekday = e.key),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Nombre de la sesión *',
+                      errorText: nameEmpty ? 'Requerido' : null,
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setSheetState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: addressCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Dirección *',
+                      errorText: addressEmpty ? 'Requerido' : null,
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: onAddressChanged,
+                  ),
+                  if (addressSuggestions.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(top: 4),
+                      constraints: const BoxConstraints(maxHeight: 160),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: Theme.of(ctx).colorScheme.outlineVariant,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                        itemCount: addressSuggestions.length,
+                        itemBuilder: (_, i) {
+                          final suggestion = addressSuggestions[i];
+                          return ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.place_outlined, size: 18),
+                            title: Text(
+                              suggestion.displayName,
+                              style: Theme.of(ctx).textTheme.bodySmall,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            onTap: () => selectAddress(suggestion),
+                          );
+                        },
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: pickStartTime,
+                    icon: const Icon(Icons.play_arrow_outlined),
+                    label: Text(
+                      'Hora de inicio *: ${startTime == null ? 'Seleccionar' : _fmtTime(startTime!)}',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: pickEndTime,
+                    icon: const Icon(Icons.stop_outlined),
+                    label: Text(
+                      'Hora de fin *: ${endTime == null ? 'Seleccionar' : _fmtTime(endTime!)}',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                  if (timeInvalid && startTime != null && endTime != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'La hora de fin debe ser posterior a la de inicio',
+                        style: TextStyle(
+                          color: Theme.of(ctx).colorScheme.error,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Capacidad ilimitada'),
+                    value: isUnlimited,
+                    onChanged: (v) => setSheetState(() {
+                      isUnlimited = v;
+                      if (v) capacityCtrl.clear();
+                    }),
+                  ),
+                  if (!isUnlimited) ...[
+                    const SizedBox(height: 4),
+                    TextField(
+                      controller: capacityCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'Capacidad (nº de personas) *',
+                        errorText: !capacityValid
+                            ? 'Introduce un número mayor que 0'
+                            : null,
+                      ),
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => setSheetState(() {}),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: canSave
+                        ? () {
+                            setState(() {
+                              if (existing != null) {
+                                existing.weekday = weekday;
+                                existing.name = nameCtrl.text.trim();
+                                existing.startTime = startTime!;
+                                existing.endTime = endTime!;
+                                existing.address = addressCtrl.text.trim();
+                                existing.isUnlimitedCapacity = isUnlimited;
+                                existing.capacity = isUnlimited
+                                    ? null
+                                    : int.parse(capacityCtrl.text.trim());
+                              } else {
+                                _slots.add(
+                                  _WeeklySlotDraft(
+                                    weekday: weekday,
+                                    name: nameCtrl.text.trim(),
+                                    startTime: startTime!,
+                                    endTime: endTime!,
+                                    address: addressCtrl.text.trim(),
+                                    isUnlimitedCapacity: isUnlimited,
+                                    capacity: isUnlimited
+                                        ? null
+                                        : int.parse(capacityCtrl.text.trim()),
+                                  ),
+                                );
+                              }
+                            });
+                            Navigator.pop(ctx);
+                          }
+                        : null,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    child: Text(
+                      existing == null ? 'Añadir horario' : 'Guardar horario',
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  List<_SessionDraft> _generate() {
+    final start = _rangeStart!;
+    final end = DateTime(
+      _rangeEnd!.year,
+      _rangeEnd!.month,
+      _rangeEnd!.day,
+      23,
+      59,
+    );
+    final generated = <_SessionDraft>[];
+    for (final slot in _slots) {
+      var cursor = DateTime(start.year, start.month, start.day);
+      while (cursor.weekday != slot.weekday) {
+        cursor = cursor.add(const Duration(days: 1));
+      }
+      while (!cursor.isAfter(end)) {
+        generated.add(
+          _SessionDraft(
+            name: slot.name,
+            startDatetime: DateTime(
+              cursor.year,
+              cursor.month,
+              cursor.day,
+              slot.startTime.hour,
+              slot.startTime.minute,
+            ),
+            endDatetime: DateTime(
+              cursor.year,
+              cursor.month,
+              cursor.day,
+              slot.endTime.hour,
+              slot.endTime.minute,
+            ),
+            address: slot.address,
+            isUnlimitedCapacity: slot.isUnlimitedCapacity,
+            capacity: slot.capacity,
+          ),
+        );
+        cursor = cursor.add(const Duration(days: 7));
+      }
+    }
+    generated.sort((a, b) => a.startDatetime.compareTo(b.startDatetime));
+    return generated;
+  }
+
+  void _showPreview() {
+    if (_rangeStart == null || _rangeEnd == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Elige la fecha de inicio y de fin')),
+      );
+      return;
+    }
+    if (_rangeEnd!.isBefore(_rangeStart!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('La fecha de fin no puede ser anterior a la de inicio'),
+        ),
+      );
+      return;
+    }
+    if (_slots.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Añade al menos un horario semanal')),
+      );
+      return;
+    }
+    setState(() => _preview = _generate());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _preview != null ? _buildPreview() : _buildConfig();
+  }
+
+  Widget _buildConfig() {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Horario recurrente')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'Rango de fechas del evento',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _pickRangeStart,
+                    child: Text('Desde: ${_fmtDate(_rangeStart)}'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _pickRangeEnd,
+                    child: Text('Hasta: ${_fmtDate(_rangeEnd)}'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Horarios semanales',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                if (_slots.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: () => _openSlotSheet(),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Añadir'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (_slots.isEmpty)
+              OutlinedButton.icon(
+                onPressed: () => _openSlotSheet(),
+                icon: const Icon(Icons.repeat),
+                label: const Text('Añadir horario'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+              )
+            else
+              ..._slots.map(
+                (slot) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    onTap: () => _openSlotSheet(existing: slot),
+                    leading: CircleAvatar(
+                      child: Text(
+                        _weekdayLabels[slot.weekday]!.substring(0, 2),
+                      ),
+                    ),
+                    title: Text(slot.name),
+                    subtitle: Text(
+                      '${_weekdayLabels[slot.weekday]} · ${_fmtTime(slot.startTime)} - ${_fmtTime(slot.endTime)}',
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _removeSlot(slot),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 32),
+            FilledButton(
+              onPressed: _showPreview,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              child: const Text('Generar vista previa'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPreview() {
+    final sessions = _preview!;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Vista previa'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => setState(() => _preview = null),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'Se crearán ${sessions.length} sesiones',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: sessions.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (_, i) {
+                  final s = sessions[i];
+                  return ListTile(
+                    title: Text(s.name),
+                    subtitle: Text(
+                      '${_formatFullDatetime(s.startDatetime)} → ${_formatFullDatetime(s.endDatetime)}',
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(sessions),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                child: const Text('Confirmar y crear sesiones'),
               ),
             ),
           ],
