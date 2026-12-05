@@ -407,45 +407,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
     setState(() => _reservationChoice = value);
   }
 
-  // Adding a brand-new session offers a choice between the existing
-  // specific-date flow and generating several sessions at once from a
-  // weekly recurrence. Editing an existing session always uses the
-  // specific-date sheet, regardless of how it was originally created.
-  Future<void> _chooseSessionCreationMode() async {
-    final mode = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.event_outlined),
-              title: const Text('Fecha específica'),
-              subtitle: const Text(
-                'Añade una o varias sesiones con fechas y horarios personalizados',
-              ),
-              onTap: () => Navigator.pop(ctx, 'specific'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.repeat),
-              title: const Text('Horario recurrente'),
-              subtitle: const Text(
-                'Configura un horario semanal y repítelo automáticamente',
-              ),
-              onTap: () => Navigator.pop(ctx, 'recurring'),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || mode == null) return;
-
-    if (mode == 'specific') {
-      await _openSessionSheet();
-      return;
-    }
-
+  // Editing an existing session always uses the specific-date sheet,
+  // regardless of how it was originally created (direct or recurring).
+  Future<void> _openRecurringSchedule() async {
     final generated = await Navigator.of(context).push<List<_SessionDraft>>(
       MaterialPageRoute(builder: (_) => const _RecurringScheduleScreen()),
     );
@@ -1851,29 +1815,35 @@ class _EventFormScreenState extends State<EventFormScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _label('Sesiones'),
+          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _label('Sesiones'),
-              if (_sessions.isNotEmpty)
-                TextButton.icon(
-                  onPressed: _chooseSessionCreationMode,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Añadir'),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _openSessionSheet(),
+                  icon: const Icon(Icons.event_outlined),
+                  label: const Text('Fecha específica'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
                 ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _openRecurringSchedule,
+                  icon: const Icon(Icons.repeat),
+                  label: const Text('Horario recurrente'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
-          if (_sessions.isEmpty)
-            OutlinedButton.icon(
-              onPressed: _chooseSessionCreationMode,
-              icon: const Icon(Icons.calendar_month_outlined),
-              label: const Text('Añadir sesión'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-              ),
-            )
-          else
+          if (_sessions.isNotEmpty) ...[
+            const SizedBox(height: 24),
             ..._sessions.asMap().entries.map((entry) {
               final i = entry.key;
               final s = entry.value;
@@ -1894,6 +1864,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 ),
               );
             }),
+          ],
         ],
       ),
     );
