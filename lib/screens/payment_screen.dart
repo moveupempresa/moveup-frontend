@@ -40,6 +40,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   final _picker = ImagePicker();
   File? _proofImage;
   bool _isUploadingProof = false;
+  bool _isCancelling = false;
   Duration _remaining = _holdDuration;
   Timer? _countdownTimer;
 
@@ -105,6 +106,55 @@ class _PaymentScreenState extends State<PaymentScreen> {
     }
   }
 
+  Future<void> _cancelReservation() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Cancelar la reserva?'),
+        content: const Text(
+          'Se liberará la plaza que tenías guardada y no podrás usar este '
+          'comprobante de pago. Tendrás que volver a reservar si cambias '
+          'de opinión.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Seguir pagando'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Cancelar reserva'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isCancelling = true);
+    try {
+      await RegistrationService.cancelPackSignUp(
+        token: widget.token,
+        eventId: widget.eventId,
+        packId: widget.packId,
+      );
+      if (mounted) Navigator.of(context).pop('cancelled');
+    } on AuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Ocurrió un error')));
+      }
+    } finally {
+      if (mounted) setState(() => _isCancelling = false);
+    }
+  }
+
   Future<void> _openPaymentLink(String url) async {
     final trimmed = url.trim();
     final uri = Uri.tryParse(
@@ -122,13 +172,28 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pago')),
-      body: AbsorbPointer(
-        absorbing: _isUploadingProof,
-        child: widget.paymentType == PaymentType.offline
-            ? const SizedBox.shrink()
-            : _buildProofPayment(context),
+    return PopScope(
+      // Leaving this screen by the back gesture/button would silently keep
+      // the 15-minute hold active in the background - cancelling it must be
+      // an explicit choice via the button below, not an accidental swipe.
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Pago'),
+          automaticallyImplyLeading: false,
+          actions: [
+            TextButton(
+              onPressed: _isCancelling ? null : _cancelReservation,
+              child: const Text('Cancelar'),
+            ),
+          ],
+        ),
+        body: AbsorbPointer(
+          absorbing: _isUploadingProof || _isCancelling,
+          child: widget.paymentType == PaymentType.offline
+              ? const SizedBox.shrink()
+              : _buildProofPayment(context),
+        ),
       ),
     );
   }

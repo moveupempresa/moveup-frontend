@@ -433,9 +433,18 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
       ),
     );
     if (status == null || !mounted) return;
-    // awaiting_payment doesn't occupy capacity, so the spot may have
-    // filled up while this student was paying - the backend re-checks
-    // and waitlists them instead of confirming in that case.
+    if (status == 'cancelled') {
+      setState(() {
+        _isSignedUp = false;
+        _isWaitlisted = false;
+        _isPending = false;
+        _isAwaitingPayment = false;
+      });
+      return;
+    }
+    // The capacity hold might lose a last-moment race to someone else
+    // finishing their own hold first - the backend re-checks and waitlists
+    // this student instead of confirming in that case.
     setState(() {
       _isSignedUp = status == 'confirmed';
       _isWaitlisted = status == 'waitlisted';
