@@ -22,7 +22,7 @@ class EventService {
     File? termsPdfFile,
     bool reservationEnabled = false,
     bool requiresPhoneNumber = false,
-    EventStatus status = EventStatus.draft,
+    EventStatus status = EventStatus.published,
     EventType? eventType,
     String? customEventType,
   }) async {

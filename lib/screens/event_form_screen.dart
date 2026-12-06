@@ -222,7 +222,6 @@ class _EventFormScreenState extends State<EventFormScreen> {
   File? _termsPdfFile;
   bool _removeTermsPdf = false;
   bool _isSubmitting = false;
-  bool _isSavingDraft = false;
   bool _isSavingTemplate = false;
 
   final _stepController = PageController();
@@ -264,7 +263,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
       _customEventTypeController.text = event.customEventType ?? '';
       _locationType = event.locationType;
       _visibility = event.visibility;
-      _status = event.status;
+      // Drafts no longer exist as a concept the user can pick - a leftover
+      // legacy draft is treated as unpublished instead, since the Estado
+      // dropdown below no longer offers Borrador as an option.
+      _status = event.status == EventStatus.draft
+          ? EventStatus.unpublished
+          : event.status;
 
       final sessionDrafts = (event.sessions ?? [])
           .map(_SessionDraft.fromSession)
@@ -1373,86 +1377,56 @@ class _EventFormScreenState extends State<EventFormScreen> {
   Future<void> _submit() async {
     final targetStatus = _isEditing ? _status : EventStatus.published;
 
-    // While the event is still (and stays) a draft, saving should only need
-    // a title - same as "Guardar como borrador" - otherwise the full-form
-    // validation silently rejects incomplete drafts with no visible error.
-    if (targetStatus == EventStatus.draft) {
-      if (_titleController.text.trim().isEmpty) {
-        _showError('Añade un título');
-        return;
-      }
-    } else {
-      // By the time the user reaches this last step, the basic-info and
-      // description steps' own Form widgets have scrolled far enough out of
-      // the PageView's cache that Flutter may have disposed them - so their
-      // GlobalKeys can't be relied on here. Re-check the same requirements
-      // directly against the underlying values instead of calling
-      // FormState.validate() again.
-      if (_titleController.text.trim().isEmpty) {
-        _showError('Añade un título');
-        return;
-      }
-      if (_eventType == EventType.other &&
-          _customEventTypeController.text.trim().isEmpty) {
-        _showError('Indica de qué tipo de evento se trata');
-        return;
-      }
-      if (_descriptionController.text.trim().isEmpty) {
-        _showError('Añade una descripción');
-        return;
-      }
-      if (_styles.isEmpty) {
-        _showError('Añade al menos un estilo');
-        return;
-      }
-      if (_sessions.isEmpty) {
-        _showError('Añade al menos una sesión');
-        return;
-      }
-      if (_sessions.any(
-        (s) => s.startDatetime == null || s.endDatetime == null,
-      )) {
-        _showError('Todas las sesiones necesitan una fecha');
-        return;
-      }
-      if (!_hasEffectiveCoverImage && !_hasEffectiveCoverVideo) {
-        _showError('Selecciona una imagen o un video de portada');
-        return;
-      }
-      if (_reservationChoice == null) {
-        _showError('Indica si necesitas gestionar reservas');
-        return;
-      }
-      if (_reservationChoice == true && _packs.isEmpty) {
-        _showError('Añade al menos un pack');
-        return;
-      }
+    // By the time the user reaches this last step, the basic-info and
+    // description steps' own Form widgets have scrolled far enough out of
+    // the PageView's cache that Flutter may have disposed them - so their
+    // GlobalKeys can't be relied on here. Re-check the same requirements
+    // directly against the underlying values instead of calling
+    // FormState.validate() again.
+    if (_titleController.text.trim().isEmpty) {
+      _showError('Añade un título');
+      return;
+    }
+    if (_eventType == EventType.other &&
+        _customEventTypeController.text.trim().isEmpty) {
+      _showError('Indica de qué tipo de evento se trata');
+      return;
+    }
+    if (_descriptionController.text.trim().isEmpty) {
+      _showError('Añade una descripción');
+      return;
+    }
+    if (_styles.isEmpty) {
+      _showError('Añade al menos un estilo');
+      return;
+    }
+    if (_sessions.isEmpty) {
+      _showError('Añade al menos una sesión');
+      return;
+    }
+    if (_sessions.any(
+      (s) => s.startDatetime == null || s.endDatetime == null,
+    )) {
+      _showError('Todas las sesiones necesitan una fecha');
+      return;
+    }
+    if (!_hasEffectiveCoverImage && !_hasEffectiveCoverVideo) {
+      _showError('Selecciona una imagen o un video de portada');
+      return;
+    }
+    if (_reservationChoice == null) {
+      _showError('Indica si necesitas gestionar reservas');
+      return;
+    }
+    if (_reservationChoice == true && _packs.isEmpty) {
+      _showError('Añade al menos un pack');
+      return;
     }
 
     await _persist(
       status: targetStatus,
       setLoading: (v) => setState(() => _isSubmitting = v),
-      successMessage: _isEditing
-          ? (targetStatus == EventStatus.draft
-                ? '¡Borrador guardado!'
-                : '¡Cambios guardados!')
-          : '¡Evento publicado!',
-    );
-  }
-
-  // A draft only needs a title - everything else (description, city,
-  // country, style, cover, sessions, packs...) can be filled in later
-  // before publishing.
-  Future<void> _saveDraft() async {
-    if (_titleController.text.trim().isEmpty) {
-      _showError('Añade un título');
-      return;
-    }
-
-    await _persist(
-      status: EventStatus.draft,
-      setLoading: (v) => setState(() => _isSavingDraft = v),
-      successMessage: '¡Evento guardado como borrador!',
+      successMessage: _isEditing ? '¡Cambios guardados!' : '¡Evento publicado!',
     );
   }
 
@@ -1784,22 +1758,6 @@ class _EventFormScreenState extends State<EventFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? 'Editar evento' : 'Crear evento'),
-        actions: [
-          if (!_isEditing)
-            IconButton(
-              icon: _isSavingDraft
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save_outlined),
-              tooltip: 'Guardar como borrador',
-              onPressed: _isSubmitting || _isSavingDraft || _isSavingTemplate
-                  ? null
-                  : _saveDraft,
-            ),
-        ],
       ),
       body: SafeArea(
         child: Column(
@@ -1853,7 +1811,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
   Widget _buildStepNavBar() {
     final isLastStep = _currentStep == _stepCount - 1;
-    final busy = _isSubmitting || _isSavingDraft || _isSavingTemplate;
+    final busy = _isSubmitting || _isSavingTemplate;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
       child: Column(
@@ -2375,7 +2333,6 @@ class _EventFormScreenState extends State<EventFormScreen> {
   }
 
   Widget _buildReviewStep() {
-    final colorScheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -2409,21 +2366,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
             DropdownButtonFormField<EventStatus>(
               value: _status,
               items: EventStatus.values
+                  .where((t) => t != EventStatus.draft)
                   .map((t) => DropdownMenuItem(value: t, child: Text(t.label)))
                   .toList(),
               onChanged: (v) => setState(() {
                 if (v != null) _status = v;
               }),
             ),
-            if (_status == EventStatus.draft) ...[
-              const SizedBox(height: 4),
-              Text(
-                'Cambia a Publicado y guarda para publicar el evento',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
-              ),
-            ],
           ],
         ],
       ),
