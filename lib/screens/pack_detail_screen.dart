@@ -14,7 +14,6 @@ IconData _packPaymentIcon(PaymentType type) => switch (type) {
   PaymentType.online => Icons.open_in_new,
   PaymentType.offline => Icons.money,
   PaymentType.bizum => Icons.phone_android,
-  PaymentType.paypal => Icons.account_balance_wallet,
   PaymentType.bankTransfer => Icons.account_balance,
 };
 
@@ -22,7 +21,6 @@ String _packPaymentTooltip(PaymentType type) => switch (type) {
   PaymentType.online => 'Pagar en plataforma externa',
   PaymentType.offline => 'Pago en efectivo',
   PaymentType.bizum => 'Pagar por Bizum',
-  PaymentType.paypal => 'Pagar por PayPal',
   PaymentType.bankTransfer => 'Pagar por transferencia',
 };
 

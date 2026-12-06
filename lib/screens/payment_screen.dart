@@ -150,12 +150,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
         'Envía el importe por Bizum a este número:',
         'Envía el importe por Bizum al organizador del evento.',
       ),
-      PaymentType.paypal => (
-        Icons.account_balance_wallet,
-        'Pagar por PayPal',
-        'Envía el importe por PayPal a:',
-        'Envía el importe por PayPal al organizador del evento.',
-      ),
       PaymentType.bankTransfer => (
         Icons.account_balance,
         'Pagar por transferencia bancaria',

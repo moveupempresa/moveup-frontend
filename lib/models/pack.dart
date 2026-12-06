@@ -14,7 +14,6 @@ const kPackCurrencies = [
 enum PaymentType {
   offline('offline', 'Efectivo'),
   bizum('bizum', 'Bizum'),
-  paypal('paypal', 'PayPal'),
   bankTransfer('bank_transfer', 'Transferencia bancaria'),
   online('online', 'Plataforma externa (Stripe, Monei...)');
 

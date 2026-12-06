@@ -101,7 +101,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
 
   // Only cash genuinely needs a manual toggle - the organizer is the only
   // source of truth for whether it was handed over. Every other payment
-  // type confirms itself (online/PayPal through payment, Bizum through the
+  // type confirms itself (online through payment, Bizum through the
   // uploaded proof), so the icon here is read-only for them.
   bool get _canTogglePayment => widget.paymentType == PaymentType.offline;
 

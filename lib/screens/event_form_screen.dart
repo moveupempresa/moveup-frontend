@@ -935,7 +935,6 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       decoration: InputDecoration(
                         labelText: switch (paymentType) {
                           PaymentType.bizum => 'Teléfono de Bizum',
-                          PaymentType.paypal => 'Enlace o email de PayPal',
                           PaymentType.bankTransfer => 'Número de cuenta (IBAN)',
                           PaymentType.online => 'Enlace de pago',
                           PaymentType.offline => '',
