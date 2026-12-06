@@ -662,6 +662,20 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
+              ] else if (!_isCommitted) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'El precio lo fija el organizador y el pago se realiza '
+                    'directamente con él. ATRYUM no recibe ni gestiona el '
+                    'dinero. Si tienes alguna duda sobre el pago o necesitas '
+                    'solicitar una devolución, contacta con el organizador.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                  ),
+                ),
               ],
               SizedBox(
                 width: double.infinity,
