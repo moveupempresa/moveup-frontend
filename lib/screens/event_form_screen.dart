@@ -7,11 +7,13 @@ import 'package:image_picker/image_picker.dart';
 
 import '../config/api_config.dart';
 import '../models/event.dart';
+import '../models/event_template.dart';
 import '../models/pack.dart';
 import '../models/session.dart' show Session;
 import '../services/address_service.dart';
 import '../services/auth_service.dart';
 import '../services/event_service.dart';
+import '../services/event_template_service.dart';
 import '../services/pack_service.dart';
 import '../services/session_service.dart';
 import '../widgets/country_city_picker.dart';
@@ -37,8 +39,11 @@ const _styleCategories = <String, List<String>>{
 class _SessionDraft {
   String? id;
   String name;
-  DateTime startDatetime;
-  DateTime endDatetime;
+  // Null until the user picks a date - a session created from a template
+  // starts with no date at all, since dates are exactly what a template
+  // doesn't carry over.
+  DateTime? startDatetime;
+  DateTime? endDatetime;
   String address;
   bool isUnlimitedCapacity;
   int? capacity;
@@ -61,6 +66,15 @@ class _SessionDraft {
     address: s.address ?? '',
     isUnlimitedCapacity: s.isUnlimitedCapacity,
     capacity: s.capacity,
+  );
+
+  factory _SessionDraft.fromSessionTemplate(SessionTemplate t) => _SessionDraft(
+    name: t.name,
+    startDatetime: null,
+    endDatetime: null,
+    address: '',
+    isUnlimitedCapacity: t.isUnlimitedCapacity,
+    capacity: t.capacity,
   );
 }
 
@@ -140,13 +154,41 @@ class _PackDraft {
             .where((s) => p.sessionIds.contains(s.id))
             .toList(),
       );
+
+  // sessionIndexes are positions within the template's own sessionTemplates
+  // array (see EventTemplate), which createdSessions here was built from in
+  // the same order - so the positions line up directly.
+  factory _PackDraft.fromPackTemplate(
+    PackTemplate p,
+    List<_SessionDraft> createdSessions,
+  ) => _PackDraft(
+    name: p.name,
+    paymentType: p.paymentType,
+    paymentDetails: p.paymentDetails,
+    bizumConcept: p.bizumConcept,
+    price: p.price,
+    currency: p.currency,
+    approvalMode: p.approvalMode,
+    packType: p.packType,
+    maxSelectableSessions: p.maxSelectableSessions,
+    selectedSessions: p.sessionIndexes
+        .where((i) => i >= 0 && i < createdSessions.length)
+        .map((i) => createdSessions[i])
+        .toList(),
+  );
 }
 
 class EventFormScreen extends StatefulWidget {
   final String token;
   final Event? event;
+  final EventTemplate? template;
 
-  const EventFormScreen({super.key, required this.token, this.event});
+  const EventFormScreen({
+    super.key,
+    required this.token,
+    this.event,
+    this.template,
+  }) : assert(event == null || template == null);
 
   @override
   State<EventFormScreen> createState() => _EventFormScreenState();
@@ -181,6 +223,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   bool _removeTermsPdf = false;
   bool _isSubmitting = false;
   bool _isSavingDraft = false;
+  bool _isSavingTemplate = false;
 
   final _stepController = PageController();
   int _currentStep = 0;
@@ -229,6 +272,35 @@ class _EventFormScreenState extends State<EventFormScreen> {
       _sessions.addAll(sessionDrafts);
       _packs.addAll(
         (event.packs ?? []).map((p) => _PackDraft.fromPack(p, sessionDrafts)),
+      );
+    }
+
+    final template = widget.template;
+    if (template != null) {
+      _titleController.text = template.title;
+      _selectedCity = template.city;
+      _selectedCountry = template.country;
+      _descriptionController.text = template.description;
+      _styles.addAll(template.style);
+      _reservationChoice = template.reservationEnabled;
+      _requiresPhoneNumber = template.requiresPhoneNumber;
+      _includeTerms = template.requiresTerms;
+      _eventType = template.eventType;
+      _customEventTypeController.text = template.customEventType ?? '';
+      _locationType = template.locationType;
+      _visibility = template.visibility;
+      // A template always creates a brand new event, never a draft - the
+      // user picks a fresh cover and dates before publishing.
+      _status = EventStatus.published;
+
+      final sessionDrafts = template.sessionTemplates
+          .map(_SessionDraft.fromSessionTemplate)
+          .toList();
+      _sessions.addAll(sessionDrafts);
+      _packs.addAll(
+        template.packTemplates.map(
+          (p) => _PackDraft.fromPackTemplate(p, sessionDrafts),
+        ),
       );
     }
   }
@@ -1062,7 +1134,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                         controlAffinity: ListTileControlAffinity.leading,
                         title: Text(s.name),
                         subtitle: Text(
-                          '${_formatDatetime(s.startDatetime)} → ${_formatDatetime(s.endDatetime)}',
+                          // Reaching the packs step requires every session to
+                          // already have real dates (see _validateStep case 3).
+                          '${_formatDatetime(s.startDatetime!)} → ${_formatDatetime(s.endDatetime!)}',
                           style: Theme.of(ctx).textTheme.bodySmall,
                         ),
                         value: selectedSessions.contains(s),
@@ -1335,6 +1409,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
         _showError('Añade al menos una sesión');
         return;
       }
+      if (_sessions.any(
+        (s) => s.startDatetime == null || s.endDatetime == null,
+      )) {
+        _showError('Todas las sesiones necesitan una fecha');
+        return;
+      }
       if (!_hasEffectiveCoverImage && !_hasEffectiveCoverVideo) {
         _showError('Selecciona una imagen o un video de portada');
         return;
@@ -1374,6 +1454,109 @@ class _EventFormScreenState extends State<EventFormScreen> {
       setLoading: (v) => setState(() => _isSavingDraft = v),
       successMessage: '¡Evento guardado como borrador!',
     );
+  }
+
+  // Reaching the last step means every earlier step's validation already
+  // passed (title, estilos, descripción, sesiones con fecha real, portada,
+  // packs) - so saving as a template just clones that already-valid state,
+  // stripping out dates, cover and the terms PDF (not reusable across events).
+  Future<void> _saveAsTemplate() async {
+    final nameCtrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Guardar como plantilla'),
+        content: TextField(
+          controller: nameCtrl,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Nombre de la plantilla',
+          ),
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: nameCtrl.text.trim().isEmpty
+                ? null
+                : () => Navigator.pop(ctx, nameCtrl.text.trim()),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty || !mounted) return;
+
+    setState(() => _isSavingTemplate = true);
+    try {
+      final sessionTemplates = _sessions
+          .map(
+            (s) => SessionTemplate(
+              name: s.name,
+              isUnlimitedCapacity: s.isUnlimitedCapacity,
+              capacity: s.capacity,
+            ),
+          )
+          .toList();
+      final packTemplates = _packs
+          .map(
+            (p) => PackTemplate(
+              name: p.name,
+              price: p.price,
+              currency: p.currency,
+              paymentType: p.paymentType,
+              paymentDetails: p.paymentDetails,
+              bizumConcept: p.bizumConcept,
+              packType: p.packType,
+              approvalMode: p.approvalMode,
+              maxSelectableSessions: p.maxSelectableSessions,
+              sessionIndexes: p.selectedSessions
+                  .map((s) => _sessions.indexOf(s))
+                  .where((i) => i != -1)
+                  .toList(),
+            ),
+          )
+          .toList();
+
+      await EventTemplateService.createTemplate(
+        token: widget.token,
+        template: EventTemplate(
+          id: '',
+          name: name,
+          title: _titleController.text.trim(),
+          description: _descriptionController.text.trim(),
+          style: _styles,
+          eventType: _eventType,
+          customEventType: _eventType == EventType.other
+              ? _customEventTypeController.text.trim()
+              : null,
+          city: _selectedCity,
+          country: _selectedCountry,
+          locationType: _locationType,
+          visibility: _visibility,
+          reservationEnabled: _reservationChoice ?? false,
+          requiresPhoneNumber: _requiresPhoneNumber,
+          requiresTerms: _includeTerms,
+          sessionTemplates: sessionTemplates,
+          packTemplates: packTemplates,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('¡Plantilla guardada!')));
+      }
+    } on AuthException catch (e) {
+      _showError(e.message);
+    } finally {
+      if (mounted) setState(() => _isSavingTemplate = false);
+    }
   }
 
   Future<void> _persist({
@@ -1446,8 +1629,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
             token: widget.token,
             eventId: eventId,
             name: session.name,
-            startDatetime: session.startDatetime,
-            endDatetime: session.endDatetime,
+            // Submission already validated every session has real dates.
+            startDatetime: session.startDatetime!,
+            endDatetime: session.endDatetime!,
             address: session.address,
             isUnlimitedCapacity: session.isUnlimitedCapacity,
             capacity: session.capacity,
@@ -1459,8 +1643,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
             eventId: eventId,
             sessionId: session.id!,
             name: session.name,
-            startDatetime: session.startDatetime,
-            endDatetime: session.endDatetime,
+            startDatetime: session.startDatetime!,
+            endDatetime: session.endDatetime!,
             address: session.address,
             isUnlimitedCapacity: session.isUnlimitedCapacity,
             capacity: session.capacity,
@@ -1545,6 +1729,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
           _showError('Añade al menos una sesión');
           return false;
         }
+        if (_sessions.any(
+          (s) => s.startDatetime == null || s.endDatetime == null,
+        )) {
+          _showError('Todas las sesiones necesitan una fecha');
+          return false;
+        }
         return true;
       case 4:
         if (!_hasEffectiveCoverImage && !_hasEffectiveCoverVideo) {
@@ -1602,7 +1792,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                     )
                   : const Icon(Icons.save_outlined),
               tooltip: 'Guardar como borrador',
-              onPressed: _isSubmitting || _isSavingDraft ? null : _saveDraft,
+              onPressed: _isSubmitting || _isSavingDraft || _isSavingTemplate
+                  ? null
+                  : _saveDraft,
             ),
         ],
       ),
@@ -1658,34 +1850,53 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
   Widget _buildStepNavBar() {
     final isLastStep = _currentStep == _stepCount - 1;
+    final busy = _isSubmitting || _isSavingDraft || _isSavingTemplate;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-      child: Row(
+      child: Column(
         children: [
-          if (_currentStep > 0) ...[
-            Expanded(
+          Row(
+            children: [
+              if (_currentStep > 0) ...[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: busy ? null : _goToPreviousStep,
+                    child: const Text('Atrás'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                flex: _currentStep > 0 ? 1 : 2,
+                child: FilledButton(
+                  onPressed: busy ? null : _goToNextStep,
+                  child: _isSubmitting && isLastStep
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(isLastStep ? _submitLabel : 'Siguiente'),
+                ),
+              ),
+            ],
+          ),
+          if (isLastStep) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
               child: OutlinedButton(
-                onPressed: _isSubmitting || _isSavingDraft
-                    ? null
-                    : _goToPreviousStep,
-                child: const Text('Atrás'),
+                onPressed: busy ? null : _saveAsTemplate,
+                child: _isSavingTemplate
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Guardar como plantilla'),
               ),
             ),
-            const SizedBox(width: 12),
           ],
-          Expanded(
-            flex: _currentStep > 0 ? 1 : 2,
-            child: FilledButton(
-              onPressed: _isSubmitting || _isSavingDraft ? null : _goToNextStep,
-              child: _isSubmitting && isLastStep
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(isLastStep ? _submitLabel : 'Siguiente'),
-            ),
-          ),
         ],
       ),
     );
@@ -1903,8 +2114,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   leading: CircleAvatar(child: Text('${i + 1}')),
                   title: Text(s.name),
                   subtitle: Text(
-                    '${_formatDatetime(s.startDatetime)} → ${_formatDatetime(s.endDatetime)}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    s.startDatetime == null || s.endDatetime == null
+                        ? 'Sin fecha — pulsa para fijarla'
+                        : '${_formatDatetime(s.startDatetime!)} → ${_formatDatetime(s.endDatetime!)}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: s.startDatetime == null || s.endDatetime == null
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
@@ -2757,7 +2974,7 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
         cursor = cursor.add(const Duration(days: 7));
       }
     }
-    generated.sort((a, b) => a.startDatetime.compareTo(b.startDatetime));
+    generated.sort((a, b) => a.startDatetime!.compareTo(b.startDatetime!));
     return generated;
   }
 
@@ -2907,13 +3124,13 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
                 child: SessionsSection<_SessionDraft>(
                   title: 'Sesiones generadas',
                   items: sessions,
-                  startOf: (s) => s.startDatetime,
+                  startOf: (s) => s.startDatetime!,
                   cardBuilder: (s) => Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       title: Text(s.name),
                       subtitle: Text(
-                        '${_formatFullDatetime(s.startDatetime)} → ${_formatFullDatetime(s.endDatetime)}',
+                        '${_formatFullDatetime(s.startDatetime!)} → ${_formatFullDatetime(s.endDatetime!)}',
                       ),
                     ),
                   ),
