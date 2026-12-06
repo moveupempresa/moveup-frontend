@@ -1464,28 +1464,31 @@ class _EventFormScreenState extends State<EventFormScreen> {
     final nameCtrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Guardar como plantilla'),
-        content: TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Nombre de la plantilla',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Guardar como plantilla'),
+          content: TextField(
+            controller: nameCtrl,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Nombre de la plantilla',
+            ),
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setDialogState(() {}),
           ),
-          textCapitalization: TextCapitalization.sentences,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: nameCtrl.text.trim().isEmpty
+                  ? null
+                  : () => Navigator.pop(ctx, nameCtrl.text.trim()),
+              child: const Text('Guardar'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: nameCtrl.text.trim().isEmpty
-                ? null
-                : () => Navigator.pop(ctx, nameCtrl.text.trim()),
-            child: const Text('Guardar'),
-          ),
-        ],
       ),
     );
     if (name == null || name.isEmpty || !mounted) return;
