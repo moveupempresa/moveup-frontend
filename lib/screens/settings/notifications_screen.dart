@@ -478,6 +478,7 @@ class _NotificationTileState extends State<_NotificationTile> {
     NotificationType.eventReminderStudentHours => Icons.access_time_outlined,
     NotificationType.locationUpdated => Icons.location_on_outlined,
     NotificationType.organizerAnnouncement => Icons.campaign_outlined,
+    NotificationType.paymentHoldExpired => Icons.timer_off_outlined,
   };
 
   Future<void> _respond(bool approve) async {

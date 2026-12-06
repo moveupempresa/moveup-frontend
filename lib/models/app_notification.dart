@@ -30,7 +30,8 @@ enum NotificationType {
   savedEventReminder('saved_event_reminder'),
   phoneNumberRequired('phone_number_required'),
   locationUpdated('location_updated'),
-  organizerAnnouncement('organizer_announcement');
+  organizerAnnouncement('organizer_announcement'),
+  paymentHoldExpired('payment_hold_expired');
 
   const NotificationType(this.value);
   final String value;
