@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -34,9 +35,37 @@ class PaymentScreen extends StatefulWidget {
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
+  static const _holdDuration = Duration(minutes: 15);
+
   final _picker = ImagePicker();
   File? _proofImage;
   bool _isUploadingProof = false;
+  Duration _remaining = _holdDuration;
+  Timer? _countdownTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_remaining.inSeconds <= 0) {
+        _countdownTimer?.cancel();
+        return;
+      }
+      setState(() => _remaining -= const Duration(seconds: 1));
+    });
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  String get _remainingLabel {
+    final minutes = _remaining.inMinutes.toString().padLeft(2, '0');
+    final seconds = (_remaining.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
 
   Future<void> _pickProofImage() async {
     final picked = await _picker.pickImage(
@@ -147,6 +176,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildHoldBanner(context),
+          const SizedBox(height: 20),
           Text(
             'Pagar "${widget.packName}"',
             style: Theme.of(context).textTheme.titleMedium,
@@ -247,6 +278,44 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Text('Subir captura'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHoldBanner(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade50,
+        border: Border.all(color: Colors.amber.shade200),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.timer_outlined,
+                size: 18,
+                color: Colors.amber.shade800,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Tu plaza está guardada · $_remainingLabel',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.amber.shade900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Sal de ATRYUM para hacer el pago y vuelve para pulsar «Confirmar reserva» antes de que termine el tiempo. El pago por sí solo no confirma tu reserva.',
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],
       ),
