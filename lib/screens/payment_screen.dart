@@ -81,13 +81,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (image == null) return;
     setState(() => _isUploadingProof = true);
     try {
-      await RegistrationService.uploadPaymentProof(
+      final (status, _) = await RegistrationService.uploadPaymentProof(
         token: widget.token,
         eventId: widget.eventId,
         packId: widget.packId,
         imageFile: image,
       );
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(status);
     } on AuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(

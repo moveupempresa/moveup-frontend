@@ -419,7 +419,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
   }
 
   Future<void> _openPayment() async {
-    final success = await Navigator.of(context).push<bool>(
+    final status = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => PaymentScreen(
           token: widget.token,
@@ -432,15 +432,20 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
         ),
       ),
     );
-    // uploadPaymentProof only ever resolves awaiting_payment straight to
-    // confirmed on success, so this is always the right status.
-    if (success == true && mounted) {
-      setState(() {
-        _isSignedUp = true;
-        _isPending = false;
-        _isAwaitingPayment = false;
-      });
+    if (status == null || !mounted) return;
+    // awaiting_payment doesn't occupy capacity, so the spot may have
+    // filled up while this student was paying - the backend re-checks
+    // and waitlists them instead of confirming in that case.
+    setState(() {
+      _isSignedUp = status == 'confirmed';
+      _isWaitlisted = status == 'waitlisted';
+      _isPending = false;
+      _isAwaitingPayment = false;
+    });
+    if (status == 'confirmed') {
       _showReservationConfirmed();
+    } else if (status == 'waitlisted') {
+      _showWaitlistedAfterPayment();
     }
   }
 
@@ -451,6 +456,28 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
         title: const Text('Reserva confirmada'),
         content: Text(
           '${widget.pack.name}\n${widget.pack.price.toStringAsFixed(2)} ${widget.pack.currency}',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showWaitlistedAfterPayment() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('El aforo se completó'),
+        content: const Text(
+          'El aforo se completó justo antes de poder confirmar tu plaza. '
+          'Te hemos puesto en la lista de espera y te avisaremos si se '
+          'libera un hueco. Como ya has pagado, contacta con el '
+          'organizador del evento para resolverlo - ATRYUM no gestiona '
+          'los pagos.',
         ),
         actions: [
           FilledButton(
