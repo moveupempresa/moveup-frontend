@@ -137,7 +137,7 @@ class SignupActionButton extends StatelessWidget {
         icon: isWaitlisted
             ? Icons.notifications_active
             : Icons.notifications_none,
-        label: isWaitlisted ? 'En espera' : 'Avisarme',
+        label: isWaitlisted ? 'Cancelar' : 'Avisarme',
         color: isWaitlisted ? primary : outline,
         tooltip: isWaitlisted
             ? 'Cancelar aviso de disponibilidad'
