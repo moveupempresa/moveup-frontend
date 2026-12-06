@@ -1309,8 +1309,25 @@ class _EventFormScreenState extends State<EventFormScreen> {
         return;
       }
     } else {
-      if (!_basicInfoFormKey.currentState!.validate()) return;
-      if (!_descriptionFormKey.currentState!.validate()) return;
+      // By the time the user reaches this last step, the basic-info and
+      // description steps' own Form widgets have scrolled far enough out of
+      // the PageView's cache that Flutter may have disposed them - so their
+      // GlobalKeys can't be relied on here. Re-check the same requirements
+      // directly against the underlying values instead of calling
+      // FormState.validate() again.
+      if (_titleController.text.trim().isEmpty) {
+        _showError('Añade un título');
+        return;
+      }
+      if (_eventType == EventType.other &&
+          _customEventTypeController.text.trim().isEmpty) {
+        _showError('Indica de qué tipo de evento se trata');
+        return;
+      }
+      if (_descriptionController.text.trim().isEmpty) {
+        _showError('Añade una descripción');
+        return;
+      }
       if (_styles.isEmpty) {
         _showError('Añade al menos un estilo');
         return;
