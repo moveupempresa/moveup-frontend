@@ -126,6 +126,19 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
   }
 
   Future<void> _toggleWaitlist() async {
+    if (!_isWaitlisted && _isCustomizable && !_selectionValid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.pack.maxSelectableSessions != null
+                ? 'Selecciona entre 1 y ${widget.pack.maxSelectableSessions} sesiones'
+                : 'Selecciona al menos una sesión',
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
       final (status, _) = _isWaitlisted
@@ -138,6 +151,9 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
               token: widget.token,
               eventId: widget.eventId,
               packId: widget.pack.id,
+              selectedSessionIds: _isCustomizable
+                  ? _selectedSessionIds.toList()
+                  : null,
             );
       if (mounted) {
         setState(() => _isWaitlisted = status == 'waitlisted');

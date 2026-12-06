@@ -131,10 +131,14 @@ class RegistrationService {
     required String token,
     required String eventId,
     required String packId,
+    List<String>? selectedSessionIds,
   }) => _request(
     token: token,
     path: 'events/$eventId/packs/$packId/waitlist',
     method: 'POST',
+    body: selectedSessionIds == null
+        ? null
+        : {'selectedSessionIds': selectedSessionIds},
   );
 
   static Future<(String?, int)> leavePackWaitlist({
