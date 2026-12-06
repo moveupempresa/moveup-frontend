@@ -20,6 +20,7 @@ class Registrant {
   final String displayName;
   final String? profileImage;
   final RegistrationStatus status;
+  final String? phone;
   final List<String> selectedSessionIds;
   final bool hasPaid;
   final String? paymentProofUrl;
@@ -35,6 +36,7 @@ class Registrant {
     required this.displayName,
     this.profileImage,
     required this.status,
+    this.phone,
     required this.selectedSessionIds,
     required this.hasPaid,
     this.paymentProofUrl,
@@ -51,6 +53,7 @@ class Registrant {
     displayName: json['displayName'] as String? ?? '',
     profileImage: json['profileImage'] as String?,
     status: RegistrationStatus.fromValue(json['status'] as String),
+    phone: json['phone'] as String?,
     selectedSessionIds: json['selectedSessionIds'] != null
         ? (json['selectedSessionIds'] as List<dynamic>).cast<String>()
         : const [],
@@ -75,6 +78,7 @@ class Registrant {
     displayName: displayName,
     profileImage: profileImage,
     status: status,
+    phone: phone,
     selectedSessionIds: selectedSessionIds,
     hasPaid: hasPaid ?? this.hasPaid,
     paymentProofUrl: paymentProofUrl ?? this.paymentProofUrl,

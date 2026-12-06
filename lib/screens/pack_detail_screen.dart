@@ -5,6 +5,7 @@ import '../models/session.dart';
 import '../services/auth_service.dart';
 import '../services/registration_service.dart';
 import '../utils/session_format.dart';
+import '../widgets/reservation_confirmation_sheet.dart';
 import '../widgets/sessions_section.dart';
 import '../widgets/signup_action_button.dart';
 import 'payment_screen.dart';
@@ -36,6 +37,8 @@ class PackDetailScreen extends StatefulWidget {
   final Pack pack;
   final List<Session> sessions;
   final String organizerName;
+  final bool requiresPhoneNumber;
+  final String? termsUrl;
 
   const PackDetailScreen({
     super.key,
@@ -44,6 +47,8 @@ class PackDetailScreen extends StatefulWidget {
     required this.pack,
     required this.sessions,
     required this.organizerName,
+    this.requiresPhoneNumber = false,
+    this.termsUrl,
   });
 
   @override
@@ -359,6 +364,16 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
       return;
     }
 
+    String? phone;
+    if (widget.requiresPhoneNumber || widget.termsUrl != null) {
+      phone = await showReservationConfirmationSheet(
+        context: context,
+        requiresPhoneNumber: widget.requiresPhoneNumber,
+        termsUrl: widget.termsUrl,
+      );
+      if (phone == null) return;
+    }
+
     setState(() => _isLoading = true);
     try {
       final (status, _) = await RegistrationService.signUpForPack(
@@ -368,6 +383,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
         selectedSessionIds: _isCustomizable
             ? _selectedSessionIds.toList()
             : null,
+        phone: phone,
       );
       if (mounted) {
         setState(() {

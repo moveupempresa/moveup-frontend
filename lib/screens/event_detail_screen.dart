@@ -13,6 +13,7 @@ import '../utils/session_format.dart';
 import '../utils/story_card_capture.dart';
 import '../widgets/contact_methods_row.dart';
 import '../widgets/finished_badge.dart';
+import '../widgets/reservation_confirmation_sheet.dart';
 import '../widgets/sessions_section.dart';
 import '../widgets/signup_action_button.dart';
 import '../widgets/video_player_view.dart';
@@ -235,6 +236,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       eventId: eventId,
       isOwner: isOwner,
       allowDirectSignup: allowDirectSignup,
+      requiresPhoneNumber: widget.event.requiresPhoneNumber,
+      termsUrl: widget.event.termsUrl,
     );
     if (!isOwner) return card;
     return GestureDetector(
@@ -271,6 +274,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       eventId: eventId,
       isOwner: isOwner,
       organizerName: organizerName,
+      requiresPhoneNumber: widget.event.requiresPhoneNumber,
+      termsUrl: widget.event.termsUrl,
     );
     if (!isOwner) return card;
     return GestureDetector(
@@ -554,6 +559,8 @@ class _SessionCard extends StatefulWidget {
   final String eventId;
   final bool isOwner;
   final bool allowDirectSignup;
+  final bool requiresPhoneNumber;
+  final String? termsUrl;
 
   const _SessionCard({
     required this.session,
@@ -561,6 +568,8 @@ class _SessionCard extends StatefulWidget {
     required this.eventId,
     required this.isOwner,
     required this.allowDirectSignup,
+    this.requiresPhoneNumber = false,
+    this.termsUrl,
   });
 
   @override
@@ -676,7 +685,17 @@ class _SessionCardState extends State<_SessionCard> {
   }
 
   Future<void> _toggleSignUp() async {
-    if (_isSignedUp && !await _confirmCancel()) return;
+    String? phone;
+    if (_isSignedUp) {
+      if (!await _confirmCancel()) return;
+    } else if (widget.requiresPhoneNumber || widget.termsUrl != null) {
+      phone = await showReservationConfirmationSheet(
+        context: context,
+        requiresPhoneNumber: widget.requiresPhoneNumber,
+        termsUrl: widget.termsUrl,
+      );
+      if (phone == null) return;
+    }
     setState(() => _isLoading = true);
     try {
       final (status, count) = _isSignedUp
@@ -689,6 +708,7 @@ class _SessionCardState extends State<_SessionCard> {
               token: widget.token,
               eventId: widget.eventId,
               sessionId: widget.session.id,
+              phone: phone,
             );
       if (mounted) {
         setState(() {
@@ -895,6 +915,8 @@ class _PackCard extends StatefulWidget {
   final String eventId;
   final bool isOwner;
   final String organizerName;
+  final bool requiresPhoneNumber;
+  final String? termsUrl;
 
   const _PackCard({
     required this.pack,
@@ -903,6 +925,8 @@ class _PackCard extends StatefulWidget {
     required this.eventId,
     required this.isOwner,
     required this.organizerName,
+    this.requiresPhoneNumber = false,
+    this.termsUrl,
   });
 
   @override
@@ -927,6 +951,8 @@ class _PackCardState extends State<_PackCard> {
           pack: widget.pack,
           sessions: widget.sessions,
           organizerName: widget.organizerName,
+          requiresPhoneNumber: widget.requiresPhoneNumber,
+          termsUrl: widget.termsUrl,
         ),
       ),
     );

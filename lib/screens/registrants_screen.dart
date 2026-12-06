@@ -380,6 +380,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                     Text(
                       [
                         '@${r.username}',
+                        if (r.phone != null && r.phone!.isNotEmpty) r.phone!,
                         if (sessionNames.isNotEmpty) sessionNames.join(', '),
                         if (r.viaPack != null) 'vía pack "${r.viaPack}"',
                       ].join(' · '),

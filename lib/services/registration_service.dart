@@ -16,10 +16,12 @@ class RegistrationService {
     required String token,
     required String eventId,
     required String sessionId,
+    String? phone,
   }) => _request(
     token: token,
     path: 'events/$eventId/sessions/$sessionId/signup',
     method: 'POST',
+    body: phone != null ? {'phone': phone} : null,
   );
 
   static Future<(String?, int)> cancelSessionSignUp({
@@ -101,13 +103,18 @@ class RegistrationService {
     required String eventId,
     required String packId,
     List<String>? selectedSessionIds,
+    String? phone,
   }) => _request(
     token: token,
     path: 'events/$eventId/packs/$packId/signup',
     method: 'POST',
-    body: selectedSessionIds != null
-        ? {'selectedSessionIds': selectedSessionIds}
-        : null,
+    body: selectedSessionIds == null && phone == null
+        ? null
+        : {
+            if (selectedSessionIds != null)
+              'selectedSessionIds': selectedSessionIds,
+            if (phone != null) 'phone': phone,
+          },
   );
 
   static Future<(String?, int)> cancelPackSignUp({
