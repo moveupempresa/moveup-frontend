@@ -99,21 +99,20 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
       widget.targetType == RegistrantsTargetType.pack &&
       widget.paymentType != null;
 
-  // Only cash genuinely needs a manual toggle - the organizer is the only
-  // source of truth for whether it was handed over. Every other payment
-  // type confirms itself (online through payment, Bizum through the
-  // uploaded proof), so the icon here is read-only for them.
-  bool get _canTogglePayment => widget.paymentType == PaymentType.offline;
+  // The organizer can always override the payment status by hand, whatever
+  // the payment method - e.g. a student paid but the proof never got
+  // uploaded, or a Bizum/transfer confirmation needs correcting.
+  bool get _canTogglePayment => widget.paymentType != null;
 
   // While taking attendance for a session, a registrant who got in through
-  // a cash-paying pack can also be marked as paid right here, instead of
-  // making the organizer leave and find them again in that pack's own
-  // registrants screen.
+  // a pack can also be marked as paid right here, instead of making the
+  // organizer leave and find them again in that pack's own registrants
+  // screen.
   bool _canToggleRegistrantPayment(Registrant r) {
     if (widget.targetType == RegistrantsTargetType.pack) {
       return _canTogglePayment;
     }
-    return r.viaPackId != null && r.viaPackPaymentType == PaymentType.offline;
+    return r.viaPackId != null && r.viaPackPaymentType != null;
   }
 
   Future<void> _togglePaid(Registrant r, {required String packId}) async {
