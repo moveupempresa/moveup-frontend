@@ -78,6 +78,10 @@ class Pack {
   final bool isAwaitingPayment;
   final bool myHasPaid;
   final List<String> mySelectedSessionIds;
+  // When the current 'awaiting_payment' hold on this pack expires - 15min
+  // for a direct signup, 2h if the spot was offered from the waitlist. Null
+  // unless isAwaitingPayment is true for this viewer.
+  final DateTime? myPaymentDeadline;
 
   const Pack({
     required this.id,
@@ -103,6 +107,7 @@ class Pack {
     this.isAwaitingPayment = false,
     this.myHasPaid = false,
     this.mySelectedSessionIds = const [],
+    this.myPaymentDeadline,
   });
 
   factory Pack.fromJson(Map<String, dynamic> json) => Pack(
@@ -133,5 +138,8 @@ class Pack {
     mySelectedSessionIds: json['mySelectedSessionIds'] != null
         ? (json['mySelectedSessionIds'] as List<dynamic>).cast<String>()
         : const [],
+    myPaymentDeadline: json['myPaymentDeadline'] != null
+        ? DateTime.parse(json['myPaymentDeadline'] as String)
+        : null,
   );
 }

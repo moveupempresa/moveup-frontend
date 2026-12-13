@@ -429,6 +429,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
           paymentType: widget.pack.paymentType,
           paymentDetails: widget.pack.paymentDetails,
           bizumConcept: widget.pack.bizumConcept,
+          paymentDeadline: widget.pack.myPaymentDeadline,
         ),
       ),
     );

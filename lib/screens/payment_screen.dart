@@ -18,6 +18,11 @@ class PaymentScreen extends StatefulWidget {
   final PaymentType paymentType;
   final String? paymentDetails;
   final String? bizumConcept;
+  // When the hold actually expires server-side - 15 minutes away for a
+  // fresh direct signup, or up to 2 hours away if this pack's spot was
+  // offered from the waitlist. Null only means "just started" (a direct
+  // signup opens this screen immediately after creating the hold).
+  final DateTime? paymentDeadline;
 
   const PaymentScreen({
     super.key,
@@ -28,6 +33,7 @@ class PaymentScreen extends StatefulWidget {
     required this.paymentType,
     this.paymentDetails,
     this.bizumConcept,
+    this.paymentDeadline,
   });
 
   @override
@@ -35,24 +41,27 @@ class PaymentScreen extends StatefulWidget {
 }
 
 class _PaymentScreenState extends State<PaymentScreen> {
-  static const _holdDuration = Duration(minutes: 15);
+  static const _directHoldDuration = Duration(minutes: 15);
 
   final _picker = ImagePicker();
   File? _proofImage;
   bool _isUploadingProof = false;
   bool _isCancelling = false;
-  Duration _remaining = _holdDuration;
+  late final DateTime _deadline =
+      widget.paymentDeadline ?? DateTime.now().add(_directHoldDuration);
+  Duration _remaining = Duration.zero;
   Timer? _countdownTimer;
 
   @override
   void initState() {
     super.initState();
+    _updateRemaining();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_remaining.inSeconds <= 0) {
         _countdownTimer?.cancel();
         return;
       }
-      setState(() => _remaining -= const Duration(seconds: 1));
+      setState(_updateRemaining);
     });
   }
 
@@ -62,10 +71,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
     super.dispose();
   }
 
+  void _updateRemaining() {
+    final diff = _deadline.difference(DateTime.now());
+    _remaining = diff.isNegative ? Duration.zero : diff;
+  }
+
   String get _remainingLabel {
-    final minutes = _remaining.inMinutes.toString().padLeft(2, '0');
+    final hours = _remaining.inHours;
+    final minutes = (_remaining.inMinutes % 60).toString().padLeft(2, '0');
     final seconds = (_remaining.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
+    return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
   }
 
   Future<void> _pickProofImage() async {
@@ -174,8 +189,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       // Leaving this screen by the back gesture/button would silently keep
-      // the 15-minute hold active in the background - cancelling it must be
-      // an explicit choice via the button below, not an accidental swipe.
+      // the hold active in the background - cancelling it must be an
+      // explicit choice via the button below, not an accidental swipe.
       canPop: false,
       child: Scaffold(
         appBar: AppBar(
