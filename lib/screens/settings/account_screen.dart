@@ -24,8 +24,6 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   bool _pushNotifications = true;
-  bool _emailNotifications = true;
-  bool _automaticReminders = true;
   bool _isChangingUsername = false;
   bool _isChangingPhone = false;
   late User _user;
@@ -51,6 +49,24 @@ class _AccountScreenState extends State<AccountScreen> {
       await PushNotificationService.registerDevice(widget.token);
     } else {
       await PushNotificationService.unregisterDevice(widget.token);
+    }
+  }
+
+  Future<void> _toggleAutomaticReminders(bool enabled) async {
+    final previous = _user.remindersEnabled;
+    setState(() => _user = _user.copyWith(remindersEnabled: enabled));
+    try {
+      await UserService.changeNotificationPreferences(
+        token: widget.token,
+        remindersEnabled: enabled,
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _user = _user.copyWith(remindersEnabled: previous));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo guardar la preferencia')),
+        );
+      }
     }
   }
 
@@ -271,18 +287,11 @@ class _AccountScreenState extends State<AccountScreen> {
             onChanged: _togglePushNotifications,
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.mark_email_unread_outlined),
-            title: const Text('Correos electrónicos'),
-            subtitle: const Text('Recibe novedades por correo'),
-            value: _emailNotifications,
-            onChanged: (val) => setState(() => _emailNotifications = val),
-          ),
-          SwitchListTile(
             secondary: const Icon(Icons.alarm_outlined),
             title: const Text('Recordatorios automáticos'),
             subtitle: const Text('Aviso antes de tus clases y eventos'),
-            value: _automaticReminders,
-            onChanged: (val) => setState(() => _automaticReminders = val),
+            value: _user.remindersEnabled,
+            onChanged: _toggleAutomaticReminders,
           ),
           const Divider(height: 32),
           Padding(

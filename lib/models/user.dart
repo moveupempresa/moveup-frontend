@@ -13,6 +13,7 @@ class User {
   final String username;
   final SubscriptionPlan subscriptionPlan;
   final String? phone;
+  final bool remindersEnabled;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -22,6 +23,7 @@ class User {
     required this.username,
     required this.subscriptionPlan,
     this.phone,
+    this.remindersEnabled = true,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -35,8 +37,20 @@ class User {
         json['subscriptionPlan'] as String,
       ),
       phone: json['phone'] as String?,
+      remindersEnabled: json['remindersEnabled'] as bool? ?? true,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
   }
+
+  User copyWith({bool? remindersEnabled}) => User(
+    id: id,
+    email: email,
+    username: username,
+    subscriptionPlan: subscriptionPlan,
+    phone: phone,
+    remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
 }
