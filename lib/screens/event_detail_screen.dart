@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../config/api_config.dart';
@@ -172,6 +173,16 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     }
   }
 
+  Future<void> _copyEventLink() async {
+    await Clipboard.setData(
+      ClipboardData(text: ApiConfig.eventUrl(widget.event.id)),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Enlace copiado')));
+  }
+
   Future<void> _editEvent() async {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -340,6 +351,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           : const Icon(Icons.ios_share),
                       tooltip: 'Compartir en historia',
                       onPressed: _isSharingStory ? null : _shareToStory,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.link),
+                      tooltip: 'Copiar enlace',
+                      onPressed: _copyEventLink,
                     ),
                     if (!isOwner)
                       IconButton(
