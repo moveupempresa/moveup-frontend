@@ -170,6 +170,26 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
+  // Groups a cluster of trailing IconButtons under a small label, so when
+  // attendance and payment controls end up side by side (a pack registrant
+  // shown from the session view) it's clear which icons belong to which
+  // action instead of reading as one undifferentiated row.
+  Widget _labeledButtonGroup(String label, List<Widget> buttons) => Column(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.outline,
+        ),
+      ),
+      Row(mainAxisSize: MainAxisSize.min, children: buttons),
+    ],
+  );
+
   bool get _showsAttendance =>
       widget.targetType == RegistrantsTargetType.session;
 
@@ -354,6 +374,74 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
               final r = registrants[index];
               final isSession =
                   widget.targetType == RegistrantsTargetType.session;
+              final attendanceButtons =
+                  _showsAttendance && r.status == RegistrationStatus.confirmed
+                  ? [
+                      IconButton(
+                        icon: const Icon(Icons.check_circle),
+                        color: r.attended
+                            ? Colors.green.shade700
+                            : Colors.grey.shade400,
+                        tooltip: 'Asistido',
+                        onPressed: () => _setAttendance(r, true),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.cancel),
+                        color: !r.attended
+                            ? Colors.red.shade700
+                            : Colors.grey.shade400,
+                        tooltip: 'No asistido',
+                        onPressed: () => _setAttendance(r, false),
+                      ),
+                    ]
+                  : null;
+              final paymentButtons = <Widget>[
+                if (_showsPayment && r.paymentProofUrl != null) ...[
+                  IconButton(
+                    icon: const Icon(Icons.receipt_long_outlined),
+                    tooltip: 'Ver comprobante',
+                    onPressed: () => showImageViewer(context, [
+                      ApiConfig.mediaUrl(r.paymentProofUrl!),
+                    ]),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.block_outlined),
+                    color: Colors.red.shade700,
+                    tooltip: 'Rechazar comprobante',
+                    onPressed: () =>
+                        _rejectPaymentProof(r, packId: widget.targetId),
+                  ),
+                ],
+                if (_canToggleRegistrantPayment(r))
+                  IconButton(
+                    icon: Icon(r.hasPaid ? Icons.paid : Icons.money_off),
+                    color: r.hasPaid
+                        ? Colors.green.shade700
+                        : Colors.red.shade700,
+                    tooltip: r.hasPaid
+                        ? 'Marcar como no pagado'
+                        : 'Marcar como pagado',
+                    onPressed: () => _togglePaid(
+                      r,
+                      packId: widget.targetType == RegistrantsTargetType.pack
+                          ? widget.targetId
+                          : r.viaPackId!,
+                    ),
+                  )
+                else if (_showsPayment)
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Tooltip(
+                      message: r.hasPaid ? 'Pagado' : 'No pagado',
+                      child: Icon(
+                        r.hasPaid ? Icons.paid : Icons.money_off,
+                        color: r.hasPaid
+                            ? Colors.green.shade700
+                            : Colors.red.shade700,
+                      ),
+                    ),
+                  ),
+              ];
               final isExpanded = _expandedUserIds.contains(r.userId);
               final displayName = r.displayName.isNotEmpty
                   ? r.displayName
@@ -516,73 +604,20 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                         ),
                       ],
                     ],
-                    if (_showsAttendance &&
-                        r.status == RegistrationStatus.confirmed) ...[
-                      IconButton(
-                        icon: const Icon(Icons.check_circle),
-                        color: r.attended
-                            ? Colors.green.shade700
-                            : Colors.grey.shade400,
-                        tooltip: 'Asistido',
-                        onPressed: () => _setAttendance(r, true),
+                    if (attendanceButtons != null &&
+                        paymentButtons.isNotEmpty) ...[
+                      _labeledButtonGroup('Asistencia', attendanceButtons),
+                      const VerticalDivider(
+                        width: 20,
+                        thickness: 1,
+                        indent: 6,
+                        endIndent: 6,
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.cancel),
-                        color: !r.attended
-                            ? Colors.red.shade700
-                            : Colors.grey.shade400,
-                        tooltip: 'No asistido',
-                        onPressed: () => _setAttendance(r, false),
-                      ),
+                      _labeledButtonGroup('Pago', paymentButtons),
+                    ] else ...[
+                      ...?attendanceButtons,
+                      ...paymentButtons,
                     ],
-                    if (_showsPayment && r.paymentProofUrl != null) ...[
-                      IconButton(
-                        icon: const Icon(Icons.receipt_long_outlined),
-                        tooltip: 'Ver comprobante',
-                        onPressed: () => showImageViewer(context, [
-                          ApiConfig.mediaUrl(r.paymentProofUrl!),
-                        ]),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.block_outlined),
-                        color: Colors.red.shade700,
-                        tooltip: 'Rechazar comprobante',
-                        onPressed: () => _rejectPaymentProof(
-                          r,
-                          packId: widget.targetId,
-                        ),
-                      ),
-                    ],
-                    if (_canToggleRegistrantPayment(r))
-                      IconButton(
-                        icon: Icon(r.hasPaid ? Icons.paid : Icons.money_off),
-                        color: r.hasPaid
-                            ? Colors.green.shade700
-                            : Colors.red.shade700,
-                        tooltip: r.hasPaid
-                            ? 'Marcar como no pagado'
-                            : 'Marcar como pagado',
-                        onPressed: () => _togglePaid(
-                          r,
-                          packId:
-                              widget.targetType == RegistrantsTargetType.pack
-                              ? widget.targetId
-                              : r.viaPackId!,
-                        ),
-                      )
-                    else if (_showsPayment)
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Tooltip(
-                          message: r.hasPaid ? 'Pagado' : 'No pagado',
-                          child: Icon(
-                            r.hasPaid ? Icons.paid : Icons.money_off,
-                            color: r.hasPaid
-                                ? Colors.green.shade700
-                                : Colors.red.shade700,
-                          ),
-                        ),
-                      ),
                     if (widget.targetType == RegistrantsTargetType.pack &&
                         r.status == RegistrationStatus.confirmed)
                       IconButton(
