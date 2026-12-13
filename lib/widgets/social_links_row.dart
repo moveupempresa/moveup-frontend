@@ -64,12 +64,14 @@ class SocialLinksRow extends StatelessWidget {
 
     return Wrap(
       alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
       children: entries
           .map(
-            (e) => IconButton(
-              icon: Icon(e.$1),
-              tooltip: e.$2,
+            (e) => OutlinedButton.icon(
               onPressed: () => _open(context, e.$3),
+              icon: Icon(e.$1, size: 18),
+              label: Text(e.$2),
             ),
           )
           .toList(),

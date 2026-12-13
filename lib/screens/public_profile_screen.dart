@@ -214,42 +214,99 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   }
 
   Widget _buildHeader(BuildContext context, Profile profile, String name) {
+    final locationText = [
+      profile.city,
+      profile.country,
+    ].where((s) => s.isNotEmpty).join(', ');
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: CircleAvatar(
-              radius: 48,
-              backgroundImage: profile.profileImage != null
-                  ? NetworkImage(ApiConfig.mediaUrl(profile.profileImage!))
-                  : null,
-              child: profile.profileImage == null
-                  ? Text(
-                      name.isNotEmpty ? name[0].toUpperCase() : '?',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    )
-                  : null,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            name,
-            style: Theme.of(context).textTheme.titleLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _followersCount == 1 ? '1 seguidor' : '$_followersCount seguidores',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.outline,
-            ),
-            textAlign: TextAlign.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 40,
+                backgroundImage: profile.profileImage != null
+                    ? NetworkImage(ApiConfig.mediaUrl(profile.profileImage!))
+                    : null,
+                child: profile.profileImage == null
+                    ? Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (profile.artisticName.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        profile.artisticName,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      _followersCount == 1
+                          ? '1 seguidor'
+                          : '$_followersCount seguidores',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                    ),
+                    if (locationText.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            locationText,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (profile.experience > 0) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '${profile.experience} ${profile.experience == 1 ? 'año' : 'años'} de experiencia',
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
           if (!_isOwnProfile) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _isFollowing
                     ? OutlinedButton.icon(
@@ -298,60 +355,22 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
               ],
             ),
           ],
-          if (profile.artisticName.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              profile.artisticName,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (profile.city.isNotEmpty || profile.country.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              [
-                profile.city,
-                profile.country,
-              ].where((s) => s.isNotEmpty).join(', '),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (profile.experience > 0) ...[
-            const SizedBox(height: 4),
-            Text(
-              '${profile.experience} ${profile.experience == 1 ? 'año' : 'años'} de experiencia',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
           if (profile.bio.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(
-              profile.bio,
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
+            const SizedBox(height: 16),
+            Text(profile.bio, style: Theme.of(context).textTheme.bodyMedium),
           ],
-          if (profile.cvUrl.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            CvLink(cvUrl: profile.cvUrl),
-          ],
-          SocialLinksRow(socialLinks: profile.socialLinks),
-          if (_contact?.hasAny ?? false) ...[
-            const SizedBox(height: 12),
-            ContactMethodsRow.fromContactInfo(
-              _contact,
-              alignment: WrapAlignment.center,
-            ),
-          ],
+          const SizedBox(height: 20),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (profile.cvUrl.isNotEmpty) CvLink(cvUrl: profile.cvUrl),
+              SocialLinksRow(socialLinks: profile.socialLinks),
+              if (_contact?.hasAny ?? false)
+                ContactMethodsRow.fromContactInfo(_contact),
+            ],
+          ),
         ],
       ),
     );

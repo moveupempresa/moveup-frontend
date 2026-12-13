@@ -27,7 +27,7 @@ class CvLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
+    return OutlinedButton.icon(
       onPressed: () => _open(context),
       icon: const Icon(Icons.description_outlined, size: 18),
       label: const Text('Ver CV'),
