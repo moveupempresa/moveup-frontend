@@ -16,6 +16,7 @@ enum NotificationType {
   paymentRequired('payment_required'),
   registrantCancelled('registrant_cancelled'),
   selfCancelConfirmed('self_cancel_confirmed'),
+  paymentRejected('payment_rejected'),
   capacityFull('capacity_full'),
   spotFreed('spot_freed'),
   eventCancelled('event_cancelled'),

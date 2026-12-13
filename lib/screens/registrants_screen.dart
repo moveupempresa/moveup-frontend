@@ -146,6 +146,30 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
+  Future<void> _rejectPaymentProof(Registrant r, {required String packId}) async {
+    try {
+      await RegistrationService.rejectPaymentProof(
+        token: widget.token,
+        eventId: widget.eventId,
+        packId: packId,
+        userId: r.userId,
+      );
+      if (mounted) await _load();
+    } on AuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Ocurrió un error')));
+      }
+    }
+  }
+
   bool get _showsAttendance =>
       widget.targetType == RegistrantsTargetType.session;
 
@@ -511,7 +535,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                         onPressed: () => _setAttendance(r, false),
                       ),
                     ],
-                    if (_showsPayment && r.paymentProofUrl != null)
+                    if (_showsPayment && r.paymentProofUrl != null) ...[
                       IconButton(
                         icon: const Icon(Icons.receipt_long_outlined),
                         tooltip: 'Ver comprobante',
@@ -519,6 +543,16 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                           ApiConfig.mediaUrl(r.paymentProofUrl!),
                         ]),
                       ),
+                      IconButton(
+                        icon: const Icon(Icons.block_outlined),
+                        color: Colors.red.shade700,
+                        tooltip: 'Rechazar comprobante',
+                        onPressed: () => _rejectPaymentProof(
+                          r,
+                          packId: widget.targetId,
+                        ),
+                      ),
+                    ],
                     if (_canToggleRegistrantPayment(r))
                       IconButton(
                         icon: Icon(r.hasPaid ? Icons.paid : Icons.money_off),

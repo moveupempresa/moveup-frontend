@@ -206,6 +206,33 @@ class RegistrationService {
     return data['hasPaid'] as bool;
   }
 
+  /// Organizer rejects a submitted payment-proof screenshot as invalid -
+  /// reverts the registration to 'awaiting_payment' so the student has to
+  /// upload a valid one.
+  static Future<void> rejectPaymentProof({
+    required String token,
+    required String eventId,
+    required String packId,
+    required String userId,
+  }) async {
+    http.Response response;
+    try {
+      final uri = Uri.parse(
+        '${ApiConfig.baseUrl}/events/$eventId/packs/$packId/registrations/$userId/reject-payment',
+      );
+      response = await http
+          .post(uri, headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 10));
+    } on SocketException {
+      throw AuthException('No se pudo conectar con el servidor');
+    }
+
+    if (response.statusCode >= 400) {
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      throw AuthException(data['message'] as String? ?? 'Ocurrió un error');
+    }
+  }
+
   /// Uploads a payment-proof screenshot for a self-pay pack, which confirms
   /// the registration. Returns the resulting status ('confirmed') and the
   /// stored proof image path.

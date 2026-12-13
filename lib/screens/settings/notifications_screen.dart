@@ -49,6 +49,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     NotificationType.registrationRevoked,
     NotificationType.paymentRequired,
     NotificationType.selfCancelConfirmed,
+    NotificationType.paymentRejected,
     NotificationType.eventCancelled,
     NotificationType.eventReminderStudent,
     NotificationType.eventReminderStudentHours,
@@ -396,7 +397,9 @@ class _NotificationTileState extends State<_NotificationTile> {
         // A pending-payment notification is about the student's own pack
         // registration, so it should drop them straight into that pack's
         // reserve/pay screen instead of just the event page.
-        final pack = n.type == NotificationType.paymentRequired
+        final pack =
+            n.type == NotificationType.paymentRequired ||
+                n.type == NotificationType.paymentRejected
             ? event.packs?.where((p) => p.id == n.relatedTargetId).firstOrNull
             : null;
         await Navigator.of(context).push(
@@ -464,6 +467,7 @@ class _NotificationTileState extends State<_NotificationTile> {
     NotificationType.paymentRequired => Icons.hourglass_bottom,
     NotificationType.registrantCancelled => Icons.person_remove_outlined,
     NotificationType.selfCancelConfirmed => Icons.event_busy_outlined,
+    NotificationType.paymentRejected => Icons.money_off,
     NotificationType.capacityFull => Icons.groups_outlined,
     NotificationType.spotFreed => Icons.event_seat_outlined,
     NotificationType.eventCancelled => Icons.cancel_outlined,
