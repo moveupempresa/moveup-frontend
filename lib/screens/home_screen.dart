@@ -255,8 +255,8 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Crear',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
+            icon: Icon(Icons.window_outlined),
+            selectedIcon: Icon(Icons.window),
             label: 'Mi espacio',
           ),
           NavigationDestination(

@@ -203,7 +203,7 @@ class _CreateScreenState extends State<CreateScreen> {
       ...templates.map(
         (template) => Card(
           child: ListTile(
-            leading: const Icon(Icons.bookmark_outline),
+            leading: const Icon(Icons.description_outlined),
             title: Text(
               template.name,
               maxLines: 1,
