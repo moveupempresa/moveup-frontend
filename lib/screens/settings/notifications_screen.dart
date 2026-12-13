@@ -27,6 +27,7 @@ class NotificationsScreen extends StatefulWidget {
 class _NotificationsScreenState extends State<NotificationsScreen> {
   static const _myEventsTypes = {
     NotificationType.newRegistration,
+    NotificationType.waitlistJoined,
     NotificationType.signupRequest,
     NotificationType.packPaid,
     NotificationType.bizumPaymentClaimed,
@@ -454,6 +455,7 @@ class _NotificationTileState extends State<_NotificationTile> {
     NotificationType.spotAvailable => Icons.notifications_active,
     NotificationType.targetUpdated => Icons.edit_calendar_outlined,
     NotificationType.newRegistration => Icons.person_outline,
+    NotificationType.waitlistJoined => Icons.hourglass_top_outlined,
     NotificationType.signupRequest => Icons.pending_actions_outlined,
     NotificationType.signupApproved => Icons.check_circle_outline,
     NotificationType.signupRejected => Icons.cancel_outlined,

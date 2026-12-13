@@ -7,6 +7,7 @@ enum NotificationType {
   spotAvailable('spot_available'),
   targetUpdated('target_updated'),
   newRegistration('new_registration'),
+  waitlistJoined('waitlist_joined'),
   signupRequest('signup_request'),
   signupApproved('signup_approved'),
   signupRejected('signup_rejected'),
