@@ -101,25 +101,6 @@ class EventStoryCard extends StatelessWidget {
                   _InfoRow(icon: Icons.calendar_today, text: _dateLabel),
                 if (_locationLabel.isNotEmpty)
                   _InfoRow(icon: Icons.place, text: _locationLabel),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Text(
-                    'Resérvalo en Atryum',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
