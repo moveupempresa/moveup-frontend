@@ -166,9 +166,9 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
   // Session registrants are shown as a table (see _buildColumnHeader) with
   // "Asistencia" and "Pago" as fixed-width columns - these widths are shared
   // between the header and every row so the icons line up underneath it.
-  static const double _attendanceColumnWidth = 72;
+  static const double _attendanceColumnWidth = 96;
   static const double _dividerColumnWidth = 24;
-  static const double _paymentColumnWidth = 44;
+  static const double _paymentColumnWidth = 48;
 
   Widget _buildColumnHeader(BuildContext context) {
     final style = Theme.of(
@@ -427,12 +427,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                               ? Colors.green.shade700
                               : Colors.grey.shade400,
                         ),
-                        iconSize: 20,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
                         tooltip: 'Asistido',
                         onPressed: () => _setAttendance(r, true),
                       ),
@@ -442,12 +436,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                           color: !r.attended
                               ? Colors.red.shade700
                               : Colors.grey.shade400,
-                        ),
-                        iconSize: 20,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
                         ),
                         tooltip: 'No asistido',
                         onPressed: () => _setAttendance(r, false),
@@ -461,12 +449,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                         color: r.hasPaid
                             ? Colors.green.shade700
                             : Colors.red.shade700,
-                      ),
-                      iconSize: 20,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 32,
-                        minHeight: 32,
                       ),
                       tooltip: r.hasPaid
                           ? 'Marcar como no pagado'
