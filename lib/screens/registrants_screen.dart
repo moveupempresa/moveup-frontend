@@ -170,23 +170,38 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
-  // Groups a cluster of trailing IconButtons under a small label, so when
-  // attendance and payment controls end up side by side (a pack registrant
-  // shown from the session view) it's clear which icons belong to which
-  // action instead of reading as one undifferentiated row.
-  Widget _labeledButtonGroup(String label, List<Widget> buttons) => Column(
+  // When attendance and payment controls end up side by side (a pack
+  // registrant shown from the session view), group them under one shared
+  // label with a divider between the two clusters of icons, so it reads as
+  // "these two things are different" without implying two separate titles.
+  Widget _attendanceAndPaymentGroup(
+    List<Widget> attendanceButtons,
+    List<Widget> paymentButtons,
+  ) => Column(
     mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       Text(
-        label,
+        'Asistencia y pago',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
           color: Theme.of(context).colorScheme.outline,
         ),
       ),
-      Row(mainAxisSize: MainAxisSize.min, children: buttons),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ...attendanceButtons,
+          const VerticalDivider(
+            width: 20,
+            thickness: 1,
+            indent: 6,
+            endIndent: 6,
+          ),
+          ...paymentButtons,
+        ],
+      ),
     ],
   );
 
@@ -604,17 +619,12 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                         ),
                       ],
                     ],
-                    if (attendanceButtons != null &&
-                        paymentButtons.isNotEmpty) ...[
-                      _labeledButtonGroup('Asistencia', attendanceButtons),
-                      const VerticalDivider(
-                        width: 20,
-                        thickness: 1,
-                        indent: 6,
-                        endIndent: 6,
-                      ),
-                      _labeledButtonGroup('Pago', paymentButtons),
-                    ] else ...[
+                    if (attendanceButtons != null && paymentButtons.isNotEmpty)
+                      _attendanceAndPaymentGroup(
+                        attendanceButtons,
+                        paymentButtons,
+                      )
+                    else ...[
                       ...?attendanceButtons,
                       ...paymentButtons,
                     ],
