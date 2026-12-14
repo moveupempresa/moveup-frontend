@@ -37,14 +37,17 @@ String _socialUrl(String platform, String value) {
 }
 
 /// Displays a user's chosen contact methods (Teléfono / Email / Red
-/// social) as tappable chips - on a profile, or an event's "Contactar con
-/// el creador" section.
+/// social) - either as tappable chips laid out inline (an event's
+/// "Contactar con el creador" section), or as a single "Contacto" button
+/// that reveals those same options in a sheet (profile header), depending
+/// on [asButton].
 class ContactMethodsRow extends StatelessWidget {
   final String? phone;
   final String? email;
   final String? socialPlatform;
   final String? socialValue;
   final WrapAlignment alignment;
+  final bool asButton;
 
   const ContactMethodsRow({
     super.key,
@@ -53,17 +56,20 @@ class ContactMethodsRow extends StatelessWidget {
     this.socialPlatform,
     this.socialValue,
     this.alignment = WrapAlignment.start,
+    this.asButton = false,
   });
 
   factory ContactMethodsRow.fromContactInfo(
     ContactInfo? contact, {
     WrapAlignment alignment = WrapAlignment.start,
+    bool asButton = false,
   }) => ContactMethodsRow(
     phone: contact?.phone,
     email: contact?.email,
     socialPlatform: contact?.socialPlatform,
     socialValue: contact?.socialValue,
     alignment: alignment,
+    asButton: asButton,
   );
 
   /// For the signed-in user's own profile, where their [User]/[Profile] are
@@ -72,6 +78,7 @@ class ContactMethodsRow extends StatelessWidget {
     required User user,
     required Profile profile,
     WrapAlignment alignment = WrapAlignment.start,
+    bool asButton = false,
   }) {
     final cm = profile.contactMethods;
     final platform = cm.socialEnabled ? cm.socialPlatform : null;
@@ -83,6 +90,7 @@ class ContactMethodsRow extends StatelessWidget {
           ? _socialLinkValueFor(profile, platform)
           : null,
       alignment: alignment,
+      asButton: asButton,
     );
   }
 
@@ -107,38 +115,68 @@ class ContactMethodsRow extends StatelessWidget {
     }
   }
 
+  List<(IconData, String, Uri)> _entries() => [
+    if (phone != null) (Icons.phone_outlined, phone!, Uri.parse('tel:$phone')),
+    if (email != null)
+      (Icons.email_outlined, email!, Uri.parse('mailto:$email')),
+    if (socialValue != null && socialPlatform != null)
+      (
+        _socialIcon(socialPlatform!),
+        _socialLabel(socialPlatform!),
+        Uri.parse(_socialUrl(socialPlatform!, socialValue!)),
+      ),
+  ];
+
+  Future<void> _showSheet(BuildContext context, List<(IconData, String, Uri)> entries) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: entries
+              .map(
+                (e) => ListTile(
+                  leading: Icon(e.$1),
+                  title: Text(e.$2),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _open(context, e.$3);
+                  },
+                ),
+              )
+              .toList(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final chips = <Widget>[
-      if (phone != null)
-        ActionChip(
-          avatar: const Icon(Icons.phone_outlined, size: 18),
-          label: Text(phone!),
-          onPressed: () => _open(context, Uri.parse('tel:$phone')),
-        ),
-      if (email != null)
-        ActionChip(
-          avatar: const Icon(Icons.email_outlined, size: 18),
-          label: Text(email!),
-          onPressed: () => _open(context, Uri.parse('mailto:$email')),
-        ),
-      if (socialValue != null && socialPlatform != null)
-        ActionChip(
-          avatar: Icon(_socialIcon(socialPlatform!), size: 18),
-          label: Text(_socialLabel(socialPlatform!)),
-          onPressed: () => _open(
-            context,
-            Uri.parse(_socialUrl(socialPlatform!, socialValue!)),
-          ),
-        ),
-    ];
-    if (chips.isEmpty) return const SizedBox.shrink();
+    final entries = _entries();
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    if (asButton) {
+      return OutlinedButton.icon(
+        onPressed: () => _showSheet(context, entries),
+        icon: const Icon(Icons.mail_outline, size: 18),
+        label: const Text('Contacto'),
+      );
+    }
 
     return Wrap(
       alignment: alignment,
       spacing: 8,
       runSpacing: 4,
-      children: chips,
+      children: entries
+          .map(
+            (e) => ActionChip(
+              avatar: Icon(e.$1, size: 18),
+              label: Text(e.$2),
+              onPressed: () => _open(context, e.$3),
+            ),
+          )
+          .toList(),
     );
   }
 }

@@ -326,7 +326,11 @@ class ProfileScreenState extends State<ProfileScreen> {
               if (_profile.cvUrl.isNotEmpty) CvLink(cvUrl: _profile.cvUrl),
               SocialLinksRow(socialLinks: _profile.socialLinks),
               if (_profile.contactMethods.hasAny)
-                ContactMethodsRow.fromProfile(user: _user, profile: _profile),
+                ContactMethodsRow.fromProfile(
+                  user: _user,
+                  profile: _profile,
+                  asButton: true,
+                ),
             ],
           ),
           if (!_profile.contactMethods.hasAny) ...[
