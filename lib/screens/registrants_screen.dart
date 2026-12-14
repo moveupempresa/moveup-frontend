@@ -170,29 +170,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
   static const double _dividerColumnWidth = 24;
   static const double _paymentColumnWidth = 44;
 
-  Widget _circleActionButton({
-    required IconData icon,
-    required Color backgroundColor,
-    required VoidCallback onPressed,
-    String? tooltip,
-  }) {
-    final button = Material(
-      color: backgroundColor,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Icon(icon, size: 16, color: Colors.white),
-        ),
-      ),
-    );
-    return tooltip != null
-        ? Tooltip(message: tooltip, child: button)
-        : button;
-  }
-
   Widget _buildColumnHeader(BuildContext context) {
     final style = Theme.of(
       context,
@@ -443,31 +420,54 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
               final sessionAttendanceButtons =
                   _showsAttendance && r.status == RegistrationStatus.confirmed
                   ? [
-                      _circleActionButton(
-                        icon: Icons.check,
-                        backgroundColor: r.attended
-                            ? Colors.green.shade600
-                            : Colors.grey.shade600,
+                      IconButton(
+                        icon: Icon(
+                          Icons.check_circle,
+                          color: r.attended
+                              ? Colors.green.shade700
+                              : Colors.grey.shade400,
+                        ),
+                        iconSize: 20,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
                         tooltip: 'Asistido',
                         onPressed: () => _setAttendance(r, true),
                       ),
-                      const SizedBox(width: 6),
-                      _circleActionButton(
-                        icon: Icons.close,
-                        backgroundColor: !r.attended
-                            ? Colors.red.shade600
-                            : Colors.grey.shade600,
+                      IconButton(
+                        icon: Icon(
+                          Icons.cancel,
+                          color: !r.attended
+                              ? Colors.red.shade700
+                              : Colors.grey.shade400,
+                        ),
+                        iconSize: 20,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
                         tooltip: 'No asistido',
                         onPressed: () => _setAttendance(r, false),
                       ),
                     ]
                   : null;
               final sessionPaymentButton = isSession && _canToggleRegistrantPayment(r)
-                  ? _circleActionButton(
-                      icon: Icons.attach_money,
-                      backgroundColor: r.hasPaid
-                          ? Colors.green.shade600
-                          : Colors.red.shade600,
+                  ? IconButton(
+                      icon: Icon(
+                        r.hasPaid ? Icons.paid : Icons.money_off,
+                        color: r.hasPaid
+                            ? Colors.green.shade700
+                            : Colors.red.shade700,
+                      ),
+                      iconSize: 20,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                       tooltip: r.hasPaid
                           ? 'Marcar como no pagado'
                           : 'Marcar como pagado',
