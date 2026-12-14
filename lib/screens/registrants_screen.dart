@@ -47,13 +47,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
   bool _loading = true;
   String? _error;
   final Set<String> _respondingUserIds = {};
-  final Set<String> _expandedUserIds = {};
-
-  void _toggleExpanded(String userId) {
-    setState(() {
-      if (!_expandedUserIds.remove(userId)) _expandedUserIds.add(userId);
-    });
-  }
 
   @override
   void initState() {
@@ -170,40 +163,96 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
-  // When attendance and payment controls end up side by side (a pack
-  // registrant shown from the session view), group them under one shared
-  // label with a divider between the two clusters of icons, so it reads as
-  // "these two things are different" without implying two separate titles.
-  Widget _attendanceAndPaymentGroup(
-    List<Widget> attendanceButtons,
-    List<Widget> paymentButtons,
-  ) => Column(
-    mainAxisSize: MainAxisSize.min,
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Text(
-        'Asistencia y pago',
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.outline,
+  // Session registrants are shown as a table (see _buildColumnHeader) with
+  // "Asistencia" and "Pago" as fixed-width columns - these widths are shared
+  // between the header and every row so the icons line up underneath it.
+  static const double _attendanceColumnWidth = 72;
+  static const double _dividerColumnWidth = 24;
+  static const double _paymentColumnWidth = 44;
+
+  Widget _circleActionButton({
+    required IconData icon,
+    required Color backgroundColor,
+    required VoidCallback onPressed,
+    String? tooltip,
+  }) {
+    final button = Material(
+      color: backgroundColor,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(icon, size: 16, color: Colors.white),
         ),
       ),
-      Row(
-        mainAxisSize: MainAxisSize.min,
+    );
+    return tooltip != null
+        ? Tooltip(message: tooltip, child: button)
+        : button;
+  }
+
+  Widget _buildColumnHeader(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
         children: [
-          ...attendanceButtons,
-          const VerticalDivider(
-            width: 20,
-            thickness: 1,
-            indent: 6,
-            endIndent: 6,
+          Expanded(child: Text('Alumno', style: style)),
+          SizedBox(
+            width: _attendanceColumnWidth,
+            child: Text('Asistencia', textAlign: TextAlign.center, style: style),
           ),
-          ...paymentButtons,
+          const SizedBox(width: _dividerColumnWidth),
+          SizedBox(
+            width: _paymentColumnWidth,
+            child: Text('Pago', textAlign: TextAlign.center, style: style),
+          ),
         ],
       ),
-    ],
-  );
+    );
+  }
+
+  Widget _buildSessionColumns(
+    List<Widget>? attendanceButtons,
+    Widget? paymentButton,
+  ) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: _attendanceColumnWidth,
+          child: attendanceButtons != null
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: attendanceButtons,
+                )
+              : const SizedBox.shrink(),
+        ),
+        SizedBox(
+          width: _dividerColumnWidth,
+          child: Center(
+            child: SizedBox(
+              height: 32,
+              child: VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: _paymentColumnWidth,
+          child: paymentButton ?? const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
 
   bool get _showsAttendance =>
       widget.targetType == RegistrantsTargetType.session;
@@ -382,33 +431,51 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
               ),
             );
           }
-          return ListView.separated(
+          final isSessionView =
+              widget.targetType == RegistrantsTargetType.session;
+          final list = ListView.separated(
             itemCount: registrants.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final r = registrants[index];
               final isSession =
                   widget.targetType == RegistrantsTargetType.session;
-              final attendanceButtons =
+              final sessionAttendanceButtons =
                   _showsAttendance && r.status == RegistrationStatus.confirmed
                   ? [
-                      IconButton(
-                        icon: const Icon(Icons.check_circle),
-                        color: r.attended
-                            ? Colors.green.shade700
-                            : Colors.grey.shade400,
+                      _circleActionButton(
+                        icon: Icons.check,
+                        backgroundColor: r.attended
+                            ? Colors.green.shade600
+                            : Colors.grey.shade600,
                         tooltip: 'Asistido',
                         onPressed: () => _setAttendance(r, true),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.cancel),
-                        color: !r.attended
-                            ? Colors.red.shade700
-                            : Colors.grey.shade400,
+                      const SizedBox(width: 6),
+                      _circleActionButton(
+                        icon: Icons.close,
+                        backgroundColor: !r.attended
+                            ? Colors.red.shade600
+                            : Colors.grey.shade600,
                         tooltip: 'No asistido',
                         onPressed: () => _setAttendance(r, false),
                       ),
                     ]
+                  : null;
+              final sessionPaymentButton = isSession && _canToggleRegistrantPayment(r)
+                  ? _circleActionButton(
+                      icon: Icons.attach_money,
+                      backgroundColor: r.hasPaid
+                          ? Colors.green.shade600
+                          : Colors.red.shade600,
+                      tooltip: r.hasPaid
+                          ? 'Marcar como no pagado'
+                          : 'Marcar como pagado',
+                      onPressed: () => _togglePaid(
+                        r,
+                        packId: r.viaPackId!,
+                      ),
+                    )
                   : null;
               final paymentButtons = <Widget>[
                 if (_showsPayment && r.paymentProofUrl != null) ...[
@@ -457,7 +524,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                     ),
                   ),
               ];
-              final isExpanded = _expandedUserIds.contains(r.userId);
               final displayName = r.displayName.isNotEmpty
                   ? r.displayName
                   : r.username;
@@ -479,27 +545,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                       ? const Icon(Icons.person_outline)
                       : null,
                 ),
-                title: isSession
-                    ? Row(
-                        children: [
-                          Expanded(child: Text(displayName)),
-                          IconButton(
-                            icon: Icon(
-                              isExpanded
-                                  ? Icons.expand_less
-                                  : Icons.expand_more,
-                            ),
-                            tooltip: isExpanded
-                                ? 'Ocultar info'
-                                : 'Ver pago y confirmación',
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => _toggleExpanded(r.userId),
-                          ),
-                        ],
-                      )
-                    : Text(displayName),
+                title: Text(displayName),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -511,7 +557,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                         if (r.viaPack != null) 'vía pack "${r.viaPack}"',
                       ].join(' · '),
                     ),
-                    if (isSession && isExpanded) ...[
+                    if (isSession) ...[
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 12,
@@ -619,15 +665,13 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                         ),
                       ],
                     ],
-                    if (attendanceButtons != null && paymentButtons.isNotEmpty)
-                      _attendanceAndPaymentGroup(
-                        attendanceButtons,
-                        paymentButtons,
+                    if (isSession)
+                      _buildSessionColumns(
+                        sessionAttendanceButtons,
+                        sessionPaymentButton,
                       )
-                    else ...[
-                      ...?attendanceButtons,
+                    else
                       ...paymentButtons,
-                    ],
                     if (widget.targetType == RegistrantsTargetType.pack &&
                         r.status == RegistrationStatus.confirmed)
                       IconButton(
@@ -669,6 +713,14 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                 ),
               );
             },
+          );
+          if (!isSessionView) return list;
+          return Column(
+            children: [
+              _buildColumnHeader(context),
+              const Divider(height: 1),
+              Expanded(child: list),
+            ],
           );
         },
       ),
