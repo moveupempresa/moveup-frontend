@@ -2415,11 +2415,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    OutlinedButton.icon(
+                    FilledButton.icon(
                       onPressed: () => _openPackSheet(),
                       icon: const Icon(Icons.confirmation_number_outlined),
                       label: const Text('Añadir pack'),
-                      style: OutlinedButton.styleFrom(
+                      style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
                       ),
                     ),
