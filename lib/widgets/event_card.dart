@@ -8,12 +8,21 @@ class EventCard extends StatelessWidget {
   final Event event;
   final VoidCallback onTap;
   final VoidCallback? onOwnerTap;
+  // Replaces the trailing chevron with an active bookmark button for
+  // contexts that only ever show saved events (e.g. "Guardados"), so the
+  // user can unsave directly from the list instead of opening the event.
+  final bool showSaveButton;
+  final bool isSavingToggle;
+  final VoidCallback? onToggleSave;
 
   const EventCard({
     super.key,
     required this.event,
     required this.onTap,
     this.onOwnerTap,
+    this.showSaveButton = false,
+    this.isSavingToggle = false,
+    this.onToggleSave,
   });
 
   static const _months = [
@@ -169,10 +178,32 @@ class EventCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Icon(Icons.chevron_right_outlined),
-            ),
+            if (showSaveButton)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: isSavingToggle
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : IconButton(
+                        icon: Icon(
+                          Icons.bookmark,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        tooltip: 'Desguardar',
+                        onPressed: onToggleSave,
+                      ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: Icon(Icons.chevron_right_outlined),
+              ),
           ],
         ),
       ),

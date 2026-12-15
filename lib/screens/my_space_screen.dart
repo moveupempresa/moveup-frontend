@@ -8,6 +8,7 @@ import '../services/event_service.dart';
 import '../services/registration_service.dart';
 import '../widgets/calendario_tab.dart';
 import '../widgets/cancelled_reservation_card.dart';
+import '../widgets/event_card.dart';
 import '../widgets/events_locked_banner.dart';
 import '../widgets/notification_bell_button.dart';
 import '../widgets/profile_events_section.dart';
@@ -48,6 +49,7 @@ class MySpaceScreenState extends State<MySpaceScreen> {
   List<Event>? _savedEvents;
   bool _loadingSaved = false;
   String? _savedError;
+  final Set<String> _togglingSaveIds = {};
 
   _ReservationsMode _reservationsMode = _ReservationsMode.proximas;
   List<Reservation>? _reservations;
@@ -110,6 +112,26 @@ class MySpaceScreenState extends State<MySpaceScreen> {
       if (mounted) setState(() => _savedError = e.toString());
     } finally {
       if (mounted) setState(() => _loadingSaved = false);
+    }
+  }
+
+  Future<void> _unsaveEvent(Event event) async {
+    setState(() => _togglingSaveIds.add(event.id));
+    try {
+      await EventService.unsaveEvent(token: widget.token, eventId: event.id);
+      if (mounted) {
+        setState(() {
+          _savedEvents?.removeWhere((e) => e.id == event.id);
+          _togglingSaveIds.remove(event.id);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _togglingSaveIds.remove(event.id));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
   }
 
@@ -427,32 +449,84 @@ class MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Widget _buildGuardadosTab(BuildContext context) {
+    if (_loadingSaved && _savedEvents == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_savedError != null && _savedEvents == null) {
+      return RefreshIndicator(
+        onRefresh: _loadSavedEvents,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  const Text('No se pudieron cargar los eventos guardados'),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _loadSavedEvents,
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final events = _savedEvents ?? [];
     return RefreshIndicator(
       onRefresh: _loadSavedEvents,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ProfileEventsSection(
-            events: _savedEvents,
-            isLoading: _loadingSaved,
-            error: _savedError,
-            onRetry: _loadSavedEvents,
-            emptyMessage: 'Todavía no has guardado ningún evento',
-            onEventTap: (e) async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => EventDetailScreen(
-                    token: widget.token,
-                    event: e,
-                    currentUserId: widget.currentUserId,
+      child: events.isEmpty
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
                   ),
+                  alignment: Alignment.center,
+                  child: const Text('Todavía no has guardado ningún evento'),
                 ),
-              );
-              _loadSavedEvents();
-            },
-          ),
-        ],
-      ),
+              ],
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: events.length,
+              itemBuilder: (context, index) {
+                final event = events[index];
+                return EventCard(
+                  event: event,
+                  showSaveButton: true,
+                  isSavingToggle: _togglingSaveIds.contains(event.id),
+                  onToggleSave: () => _unsaveEvent(event),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => EventDetailScreen(
+                          token: widget.token,
+                          event: event,
+                          currentUserId: widget.currentUserId,
+                        ),
+                      ),
+                    );
+                    _loadSavedEvents();
+                  },
+                );
+              },
+            ),
     );
   }
 }
