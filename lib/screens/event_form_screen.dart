@@ -2016,8 +2016,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   ? null
                   : IconButton(
                       icon: const Icon(Icons.clear),
-                      onPressed: () =>
-                          setState(_styleSearchController.clear),
+                      onPressed: () => setState(_styleSearchController.clear),
                     ),
             ),
             onChanged: (_) => setState(() {}),
@@ -2439,16 +2438,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          if (_reservationChoice == true)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Solicitar número de teléfono'),
-              subtitle: const Text(
-                'Pide el teléfono del alumno al hacer la reserva',
-              ),
-              value: _requiresPhoneNumber,
-              onChanged: (v) => setState(() => _requiresPhoneNumber = v),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Solicitar número de teléfono'),
+            subtitle: const Text(
+              'Pide el teléfono del alumno al hacer la reserva',
             ),
+            value: _requiresPhoneNumber,
+            onChanged: (v) => setState(() => _requiresPhoneNumber = v),
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Términos y condiciones'),
