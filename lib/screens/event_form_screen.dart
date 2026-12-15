@@ -260,6 +260,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _styleInputController = TextEditingController();
+  final _styleSearchController = TextEditingController();
   final _customEventTypeController = TextEditingController();
 
   final List<String> _styles = [];
@@ -379,6 +380,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _styleInputController.dispose();
+    _styleSearchController.dispose();
     _customEventTypeController.dispose();
     _stepController.dispose();
     super.dispose();
@@ -2005,52 +2007,107 @@ class _EventFormScreenState extends State<EventFormScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          for (final category in _styleCategories.entries) ...[
-            InkWell(
-              onTap: () => setState(() {
-                if (!_expandedStyleCategories.remove(category.key)) {
-                  _expandedStyleCategories.add(category.key);
-                }
-              }),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        category.key,
-                        style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(fontWeight: FontWeight.w600),
+          TextField(
+            controller: _styleSearchController,
+            decoration: InputDecoration(
+              hintText: 'Buscar estilo...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _styleSearchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () =>
+                          setState(_styleSearchController.clear),
+                    ),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          () {
+            final query = _styleSearchController.text.trim().toLowerCase();
+            final isSearching = query.isNotEmpty;
+            final categories = isSearching
+                ? _styleCategories.entries
+                      .map(
+                        (e) => MapEntry(
+                          e.key,
+                          e.value
+                              .where((n) => n.toLowerCase().contains(query))
+                              .toList(),
+                        ),
+                      )
+                      .where((e) => e.value.isNotEmpty)
+                      .toList()
+                : _styleCategories.entries.toList();
+            if (isSearching && categories.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'Sin resultados para "${_styleSearchController.text.trim()}"',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
+                ),
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final category in categories) ...[
+                  InkWell(
+                    onTap: isSearching
+                        ? null
+                        : () => setState(() {
+                            if (!_expandedStyleCategories.remove(
+                              category.key,
+                            )) {
+                              _expandedStyleCategories.add(category.key);
+                            }
+                          }),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              category.key,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          if (!isSearching)
+                            Icon(
+                              _expandedStyleCategories.contains(category.key)
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                              color: colorScheme.outline,
+                            ),
+                        ],
                       ),
                     ),
-                    Icon(
-                      _expandedStyleCategories.contains(category.key)
-                          ? Icons.expand_less
-                          : Icons.expand_more,
-                      color: colorScheme.outline,
+                  ),
+                  if (isSearching ||
+                      _expandedStyleCategories.contains(category.key)) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: category.value
+                          .map(
+                            (name) => FilterChip(
+                              label: Text(name),
+                              selected: _styles.contains(name),
+                              onSelected: (_) => _toggleStyle(name),
+                            ),
+                          )
+                          .toList(),
                     ),
                   ],
-                ),
-              ),
-            ),
-            if (_expandedStyleCategories.contains(category.key)) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: category.value
-                    .map(
-                      (name) => FilterChip(
-                        label: Text(name),
-                        selected: _styles.contains(name),
-                        onSelected: (_) => _toggleStyle(name),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-            const SizedBox(height: 12),
-          ],
+                  const SizedBox(height: 12),
+                ],
+              ],
+            );
+          }(),
           _label('¿No está en la lista?'),
           const SizedBox(height: 8),
           Row(
