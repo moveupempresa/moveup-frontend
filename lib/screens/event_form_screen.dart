@@ -263,6 +263,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   final _customEventTypeController = TextEditingController();
 
   final List<String> _styles = [];
+  final Set<String> _expandedStyleCategories = {};
   final List<_SessionDraft> _sessions = [];
   final List<_PackDraft> _packs = [];
   final Set<String> _deletedSessionIds = {};
@@ -364,6 +365,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
           (p) => _PackDraft.fromPackTemplate(p, sessionDrafts),
         ),
       );
+    }
+
+    for (final category in _styleCategories.entries) {
+      if (category.value.any(_styles.contains)) {
+        _expandedStyleCategories.add(category.key);
+      }
     }
   }
 
@@ -1999,27 +2006,50 @@ class _EventFormScreenState extends State<EventFormScreen> {
           ),
           const SizedBox(height: 16),
           for (final category in _styleCategories.entries) ...[
-            Text(
-              category.key,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: category.value
-                  .map(
-                    (name) => FilterChip(
-                      label: Text(name),
-                      selected: _styles.contains(name),
-                      onSelected: (_) => _toggleStyle(name),
+            InkWell(
+              onTap: () => setState(() {
+                if (!_expandedStyleCategories.remove(category.key)) {
+                  _expandedStyleCategories.add(category.key);
+                }
+              }),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        category.key,
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  )
-                  .toList(),
+                    Icon(
+                      _expandedStyleCategories.contains(category.key)
+                          ? Icons.expand_less
+                          : Icons.expand_more,
+                      color: colorScheme.outline,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 20),
+            if (_expandedStyleCategories.contains(category.key)) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: category.value
+                    .map(
+                      (name) => FilterChip(
+                        label: Text(name),
+                        selected: _styles.contains(name),
+                        onSelected: (_) => _toggleStyle(name),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+            const SizedBox(height: 12),
           ],
           _label('¿No está en la lista?'),
           const SizedBox(height: 8),
