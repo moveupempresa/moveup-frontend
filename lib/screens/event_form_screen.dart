@@ -1184,7 +1184,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                     const SizedBox(height: 8),
                     Text(
                       _sessions.isEmpty
-                          ? 'Este evento todavía no tiene sesiones. Añade sesiones antes de crear un pack personalizable.'
+                          ? 'Este evento todavía no tiene sesiones. Añade sesiones antes de crear un pack de sesiones sueltas.'
                           : 'El estudiante podrá elegir entre las ${_sessions.length} sesiones del evento',
                       style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                         color: _sessions.isEmpty

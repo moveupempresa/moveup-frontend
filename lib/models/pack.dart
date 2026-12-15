@@ -32,7 +32,7 @@ enum PaymentType {
 
 enum PackType {
   fixed('fixed', 'Fijo'),
-  customizable('customizable', 'Personalizable');
+  customizable('customizable', 'Sesiones sueltas');
 
   const PackType(this.value, this.label);
   final String value;
