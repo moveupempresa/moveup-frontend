@@ -2387,13 +2387,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
               )
             else if (_packs.isEmpty)
-              OutlinedButton.icon(
-                onPressed: () => _openPackSheet(),
-                icon: const Icon(Icons.confirmation_number_outlined),
-                label: const Text('Añadir pack'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
+              _ActionOptionCard(
+                icon: Icons.confirmation_number_outlined,
+                title: 'Añadir pack',
+                subtitle:
+                    'Un pack agrupa sesiones y su precio - el alumno lo reserva y paga a través de él',
+                onTap: () => _openPackSheet(),
               )
             else
               ..._packs.asMap().entries.map((entry) {
