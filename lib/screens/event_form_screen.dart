@@ -2387,12 +2387,44 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
               )
             else if (_packs.isEmpty)
-              _ActionOptionCard(
-                icon: Icons.confirmation_number_outlined,
-                title: 'Añadir pack',
-                subtitle:
-                    'Un pack agrupa sesiones y su precio - el alumno lo reserva y paga a través de él',
-                onTap: () => _openPackSheet(),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          size: 18,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Un pack agrupa sesiones y su precio - el alumno lo reserva y paga a través de él',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _openPackSheet(),
+                      icon: const Icon(Icons.confirmation_number_outlined),
+                      label: const Text('Añadir pack'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                    ),
+                  ],
+                ),
               )
             else
               ..._packs.asMap().entries.map((entry) {
