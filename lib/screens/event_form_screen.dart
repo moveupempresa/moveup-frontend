@@ -2365,16 +2365,6 @@ class _EventFormScreenState extends State<EventFormScreen> {
           ),
           if (_reservationChoice == true) ...[
             const SizedBox(height: 20),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Solicitar número de teléfono'),
-              subtitle: const Text(
-                'Pide el teléfono del alumno al hacer la reserva',
-              ),
-              value: _requiresPhoneNumber,
-              onChanged: (v) => setState(() => _requiresPhoneNumber = v),
-            ),
-            const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -2436,6 +2426,29 @@ class _EventFormScreenState extends State<EventFormScreen> {
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 12),
+          Row(
+            children: [
+              _label('Configuración adicional'),
+              const SizedBox(width: 8),
+              Text(
+                '(Opcional)',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (_reservationChoice == true)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Solicitar número de teléfono'),
+              subtitle: const Text(
+                'Pide el teléfono del alumno al hacer la reserva',
+              ),
+              value: _requiresPhoneNumber,
+              onChanged: (v) => setState(() => _requiresPhoneNumber = v),
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Términos y condiciones'),
