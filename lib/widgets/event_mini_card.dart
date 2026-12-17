@@ -13,6 +13,10 @@ class EventMiniCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Finished events keep their cover in color but the text turns grey -
+    // see EventCard for the same treatment on the full-width list card.
+    final isPast = event.isPast;
+    final greyColor = Theme.of(context).colorScheme.outline;
     return SizedBox(
       width: 150,
       child: Card(
@@ -58,11 +62,12 @@ class EventMiniCard extends StatelessWidget {
                       event.title,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: isPast ? greyColor : null,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (event.isPast) ...[
+                    if (isPast) ...[
                       const SizedBox(height: 4),
                       const FinishedBadge(),
                     ],
@@ -72,9 +77,9 @@ class EventMiniCard extends StatelessWidget {
                         event.city,
                         event.country,
                       ].where((s) => s.isNotEmpty).join(', '),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: greyColor),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

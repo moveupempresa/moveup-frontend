@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Small muted pill marking something as over - a past session, pack, or
-/// event. Reused wherever a card needs to flag that without the heavier
-/// grayscale/shadow treatment this app deliberately avoids on event cards.
+/// event. Reused wherever a card needs to flag that, alongside the grey
+/// text/icon treatment applied elsewhere in the same card.
 class FinishedBadge extends StatelessWidget {
   final String label;
 

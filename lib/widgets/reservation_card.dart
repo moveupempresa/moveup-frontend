@@ -55,8 +55,16 @@ class ReservationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (statusIcon, statusColor, statusLabel) = _statusInfo(context);
+    final rawStatusInfo = _statusInfo(context);
     final event = reservation.event;
+    // Finished reservations keep the cover in color but everything else
+    // (text, icons, the status pill) turns grey - see EventCard for the
+    // same treatment on event listing cards.
+    final isPast = reservation.isPast;
+    final greyColor = Theme.of(context).colorScheme.outline;
+    final statusIcon = rawStatusInfo.$1;
+    final statusColor = isPast ? greyColor : rawStatusInfo.$2;
+    final statusLabel = rawStatusInfo.$3;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -110,12 +118,13 @@ class ReservationCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             event.title,
-                            style: Theme.of(context).textTheme.titleSmall,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(color: isPast ? greyColor : null),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (reservation.isPast) ...[
+                        if (isPast) ...[
                           const SizedBox(width: 6),
                           const FinishedBadge(),
                         ],
@@ -124,9 +133,9 @@ class ReservationCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       reservation.targetName,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: greyColor),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -137,15 +146,14 @@ class ReservationCard extends StatelessWidget {
                           Icon(
                             Icons.calendar_today_outlined,
                             size: 13,
-                            color: Theme.of(context).colorScheme.outline,
+                            color: greyColor,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             _formatDate(reservation.sessionDate!),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.outline,
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.bodySmall?.copyWith(color: greyColor),
                           ),
                         ],
                       ),

@@ -73,6 +73,13 @@ class EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    // Finished events keep their cover in color but everything else (text,
+    // icons, status pills) turns grey, so the history stays browsable while
+    // reading at a glance as "over" next to the still-active events.
+    final isPast = event.isPast;
+    final greyColor = colorScheme.outline;
+    final organizerColor = isPast ? greyColor : colorScheme.primary;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
@@ -91,12 +98,13 @@ class EventCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           event.title,
-                          style: Theme.of(context).textTheme.titleSmall,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(color: isPast ? greyColor : null),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (event.isPast) ...[
+                      if (isPast) ...[
                         const SizedBox(width: 6),
                         const FinishedBadge(),
                       ],
@@ -108,14 +116,14 @@ class EventCard extends StatelessWidget {
                       Icon(
                         Icons.calendar_today_outlined,
                         size: 13,
-                        color: Theme.of(context).colorScheme.outline,
+                        color: greyColor,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         _eventDate(),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: greyColor),
                       ),
                     ],
                   ),
@@ -125,7 +133,7 @@ class EventCard extends StatelessWidget {
                       Icon(
                         Icons.place_outlined,
                         size: 13,
-                        color: Theme.of(context).colorScheme.outline,
+                        color: greyColor,
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -134,10 +142,9 @@ class EventCard extends StatelessWidget {
                             event.city,
                             event.country,
                           ].where((s) => s.isNotEmpty).join(', '),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.outline,
-                              ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: greyColor),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -154,7 +161,7 @@ class EventCard extends StatelessWidget {
                           Icon(
                             Icons.person_outline,
                             size: 13,
-                            color: Theme.of(context).colorScheme.primary,
+                            color: organizerColor,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -162,9 +169,7 @@ class EventCard extends StatelessWidget {
                               event.organizerName,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: organizerColor,
                                     fontWeight: FontWeight.w600,
                                   ),
                               maxLines: 1,
@@ -193,16 +198,19 @@ class EventCard extends StatelessWidget {
                     : IconButton(
                         icon: Icon(
                           Icons.bookmark,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: isPast ? greyColor : colorScheme.primary,
                         ),
                         tooltip: 'Desguardar',
                         onPressed: onToggleSave,
                       ),
               )
             else
-              const Padding(
-                padding: EdgeInsets.only(right: 8),
-                child: Icon(Icons.chevron_right_outlined),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Icon(
+                  Icons.chevron_right_outlined,
+                  color: isPast ? greyColor : null,
+                ),
               ),
           ],
         ),
