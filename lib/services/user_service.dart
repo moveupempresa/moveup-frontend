@@ -61,6 +61,32 @@ class UserService {
     return User.fromJson(data['user'] as Map<String, dynamic>);
   }
 
+  static Future<User> changeFavoriteStyles({
+    required String token,
+    required List<String> favoriteStyles,
+  }) async {
+    http.Response response;
+    try {
+      response = await http
+          .patch(
+            Uri.parse('${ApiConfig.baseUrl}/users/me/favorite-styles'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'favoriteStyles': favoriteStyles}),
+          )
+          .timeout(const Duration(seconds: 10));
+    } on SocketException {
+      throw AuthException('No se pudo conectar con el servidor');
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode >= 400) {
+      throw AuthException(data['message'] as String? ?? 'Ocurrió un error');
+    }
+    return User.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
   static Future<User> changeNotificationPreferences({
     required String token,
     required bool remindersEnabled,

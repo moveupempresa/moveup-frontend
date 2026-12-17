@@ -14,6 +14,7 @@ class User {
   final SubscriptionPlan subscriptionPlan;
   final String? phone;
   final bool remindersEnabled;
+  final List<String> favoriteStyles;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -24,6 +25,7 @@ class User {
     required this.subscriptionPlan,
     this.phone,
     this.remindersEnabled = true,
+    this.favoriteStyles = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -38,18 +40,21 @@ class User {
       ),
       phone: json['phone'] as String?,
       remindersEnabled: json['remindersEnabled'] as bool? ?? true,
+      favoriteStyles:
+          (json['favoriteStyles'] as List<dynamic>?)?.cast<String>() ?? const [],
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
   }
 
-  User copyWith({bool? remindersEnabled}) => User(
+  User copyWith({bool? remindersEnabled, List<String>? favoriteStyles}) => User(
     id: id,
     email: email,
     username: username,
     subscriptionPlan: subscriptionPlan,
     phone: phone,
     remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+    favoriteStyles: favoriteStyles ?? this.favoriteStyles,
     createdAt: createdAt,
     updatedAt: updatedAt,
   );

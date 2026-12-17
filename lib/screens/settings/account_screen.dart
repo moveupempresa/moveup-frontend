@@ -7,6 +7,7 @@ import '../../services/auth_service.dart';
 import '../../services/auth_storage_service.dart';
 import '../../services/push_notification_service.dart';
 import '../../services/user_service.dart';
+import '../favorite_styles_screen.dart';
 import '../login_screen.dart';
 import 'change_email_screen.dart';
 
@@ -182,6 +183,18 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
+  Future<void> _editFavoriteStyles() async {
+    final updatedUser = await Navigator.of(context).push<User>(
+      MaterialPageRoute(
+        builder: (_) => FavoriteStylesScreen(token: widget.token, user: _user),
+      ),
+    );
+    if (updatedUser != null && mounted) {
+      setState(() => _user = updatedUser);
+      Navigator.of(context).pop(_user);
+    }
+  }
+
   Future<void> _changeEmail() async {
     final updatedUser = await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ChangeEmailScreen(token: widget.token)),
@@ -276,6 +289,17 @@ class _AccountScreenState extends State<AccountScreen> {
             subtitle: Text(_user.phone ?? 'Añadir número'),
             trailing: const Icon(Icons.chevron_right),
             onTap: _isChangingPhone ? null : _changePhone,
+          ),
+          ListTile(
+            leading: const Icon(Icons.nightlife_outlined),
+            title: const Text('Estilos favoritos'),
+            subtitle: Text(
+              _user.favoriteStyles.isEmpty
+                  ? 'Elige tus estilos de baile'
+                  : _user.favoriteStyles.join(', '),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _editFavoriteStyles,
           ),
           const Divider(height: 32),
           _sectionHeader('Notificaciones'),

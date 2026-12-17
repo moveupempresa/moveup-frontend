@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/profile.dart';
 import '../models/user.dart';
 import '../widgets/contact_methods_editor.dart';
-import 'home_screen.dart';
+import 'favorite_styles_screen.dart';
 
 /// Mandatory, non-skippable step shown right after signup: every account
 /// needs at least one contact method before reaching the rest of the app,
@@ -58,10 +58,13 @@ class SetupContactMethodScreen extends StatelessWidget {
                   onSaved: (updatedUser, updatedProfile) {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (_) => HomeScreen(
-                          user: updatedUser,
-                          profile: updatedProfile,
+                        builder: (_) => FavoriteStylesScreen(
                           token: token,
+                          user: updatedUser,
+                          onboarding: FavoriteStylesOnboardingArgs(
+                            profile: updatedProfile,
+                            token: token,
+                          ),
                         ),
                       ),
                     );

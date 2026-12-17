@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../config/api_config.dart';
+import '../constants/dance_styles.dart';
 import '../models/event.dart';
 import '../models/event_template.dart';
 import '../models/pack.dart';
@@ -19,80 +20,6 @@ import '../services/session_service.dart';
 import '../widgets/country_city_picker.dart';
 import '../widgets/sessions_section.dart';
 import '../widgets/video_player_view.dart';
-
-/// Suggested styles grouped by category, shown as selectable chips - the
-/// organizer can still type anything not on this list.
-const _styleCategories = <String, List<String>>{
-  'Danzas urbanas y comerciales': [
-    'Urbano',
-    'Commercial',
-    'Hip Hop',
-    'Heels',
-    'Dancehall',
-    'Afro',
-    'House',
-    'Popping',
-    'Locking',
-    'Breaking',
-    'Waacking',
-    'Vogue',
-    'Jazz Funk',
-    'K-Pop',
-    'Reggaetón',
-    'Sexystyle',
-    'Smooth',
-    'Twerk',
-    'Chair Dance',
-  ],
-  'Danzas clásicas y escénicas': [
-    'Ballet',
-    'Contemporáneo',
-    'Jazz',
-    'Lírico',
-    'Experimental',
-    'Claqué',
-    'Teatro musical',
-    'Neoclásico',
-    'Floorwork',
-    'Cabaret',
-    'Burlesque',
-  ],
-  'Danzas españolas': [
-    'Flamenco',
-    'Danza española',
-    'Escuela bolera',
-    'Danza estilizada',
-    'Folclore español',
-  ],
-  'Danzas latinas y sociales': [
-    'Salsa',
-    'Bachata',
-    'Kizomba',
-    'Merengue',
-    'Tango',
-    'Zouk',
-    'Samba',
-    'Cha-cha-chá',
-    'Swing',
-    'Bailes de salón',
-  ],
-  'Danzas tradicionales y folclóricas': [
-    'Folclore internacional',
-    'Danzas tradicionales africanas',
-    'Danzas tradicionales latinoamericanas',
-    'Danzas tradicionales asiáticas',
-    'Danzas tradicionales europeas',
-    'Danza oriental',
-    'Danzas clásicas indias',
-  ],
-  'Danzas acrobáticas y disciplinas de movimiento': [
-    'Acro Dance',
-    'Pole Dance',
-    'Danza aérea',
-    'Chair Dance',
-  ],
-  'Otros estilos': ['Bollywood', 'Estilos de fusión', 'Otros estilos de baile'],
-};
 
 class _SessionDraft {
   String? id;
@@ -391,7 +318,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       );
     }
 
-    for (final category in _styleCategories.entries) {
+    for (final category in danceStyleCategories.entries) {
       if (category.value.any(_styles.contains)) {
         _expandedStyleCategories.add(category.key);
       }
@@ -2117,7 +2044,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
             final query = _styleSearchController.text.trim().toLowerCase();
             final isSearching = query.isNotEmpty;
             final categories = isSearching
-                ? _styleCategories.entries
+                ? danceStyleCategories.entries
                       .map(
                         (e) => MapEntry(
                           e.key,
@@ -2128,7 +2055,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       )
                       .where((e) => e.value.isNotEmpty)
                       .toList()
-                : _styleCategories.entries.toList();
+                : danceStyleCategories.entries.toList();
             if (isSearching && categories.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
