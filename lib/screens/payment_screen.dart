@@ -351,7 +351,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Subir captura'),
+                : const Text('Confirmar reserva'),
           ),
         ],
       ),
