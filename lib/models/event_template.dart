@@ -6,18 +6,30 @@ class SessionTemplate {
   final String name;
   final bool isUnlimitedCapacity;
   final int? capacity;
+  // Set only when this session came from "Horario recurrente" (day of week
+  // + time-of-day in minutes since midnight) - lets re-using the template
+  // pre-fill that weekly rule instead of re-dating each session by hand.
+  final int? weekday;
+  final int? startTimeMinutes;
+  final int? endTimeMinutes;
 
   const SessionTemplate({
     this.id,
     required this.name,
     required this.isUnlimitedCapacity,
     this.capacity,
+    this.weekday,
+    this.startTimeMinutes,
+    this.endTimeMinutes,
   });
 
   Map<String, dynamic> toJson() => {
     'name': name,
     'isUnlimitedCapacity': isUnlimitedCapacity,
     'capacity': capacity,
+    'weekday': weekday,
+    'startTimeMinutes': startTimeMinutes,
+    'endTimeMinutes': endTimeMinutes,
   };
 
   factory SessionTemplate.fromJson(Map<String, dynamic> json) =>
@@ -26,6 +38,9 @@ class SessionTemplate {
         name: json['name'] as String,
         isUnlimitedCapacity: json['isUnlimitedCapacity'] as bool,
         capacity: json['capacity'] as int?,
+        weekday: json['weekday'] as int?,
+        startTimeMinutes: json['startTimeMinutes'] as int?,
+        endTimeMinutes: json['endTimeMinutes'] as int?,
       );
 }
 

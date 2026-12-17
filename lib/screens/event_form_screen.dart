@@ -105,6 +105,13 @@ class _SessionDraft {
   String address;
   bool isUnlimitedCapacity;
   int? capacity;
+  // Set only when this session was produced by "Horario recurrente" (see
+  // _RecurringScheduleScreenState._generate) - lets a template saved from
+  // such sessions pre-fill that same weekly rule when reused, instead of
+  // asking the organizer to re-date every generated session by hand.
+  int? recurringWeekday;
+  TimeOfDay? recurringStartTime;
+  TimeOfDay? recurringEndTime;
 
   _SessionDraft({
     this.id,
@@ -114,6 +121,9 @@ class _SessionDraft {
     required this.address,
     required this.isUnlimitedCapacity,
     this.capacity,
+    this.recurringWeekday,
+    this.recurringStartTime,
+    this.recurringEndTime,
   });
 
   factory _SessionDraft.fromSession(Session s) => _SessionDraft(
@@ -133,6 +143,19 @@ class _SessionDraft {
     address: '',
     isUnlimitedCapacity: t.isUnlimitedCapacity,
     capacity: t.capacity,
+    recurringWeekday: t.weekday,
+    recurringStartTime: t.startTimeMinutes != null
+        ? TimeOfDay(
+            hour: t.startTimeMinutes! ~/ 60,
+            minute: t.startTimeMinutes! % 60,
+          )
+        : null,
+    recurringEndTime: t.endTimeMinutes != null
+        ? TimeOfDay(
+            hour: t.endTimeMinutes! ~/ 60,
+            minute: t.endTimeMinutes! % 60,
+          )
+        : null,
   );
 }
 
@@ -589,17 +612,77 @@ class _EventFormScreenState extends State<EventFormScreen> {
     setState(() => _reservationChoice = value);
   }
 
-  // Editing an existing session always uses the specific-date sheet,
-  // regardless of how it was originally created (direct or recurring).
+  // Dateless sessions that came from a template whose own sessions were
+  // produced by this same recurring-schedule screen - reopening it should
+  // pre-fill those weekly rules instead of starting from a blank sheet.
+  List<_SessionDraft> get _recurringPlaceholders => _sessions
+      .where((s) => s.startDatetime == null && s.recurringWeekday != null)
+      .toList();
+
   Future<void> _openRecurringSchedule() async {
-    final generated = await Navigator.of(context).push<List<_SessionDraft>>(
-      MaterialPageRoute(builder: (_) => const _RecurringScheduleScreen()),
-    );
-    if (generated != null && generated.isNotEmpty) {
-      setState(() => _sessions.addAll(generated));
+    final placeholders = _recurringPlaceholders;
+    final seenRules = <String>{};
+    final initialSlots = <_WeeklySlotDraft>[];
+    for (final s in placeholders) {
+      final ruleKey =
+          '${s.recurringWeekday}|${s.name}|${s.recurringStartTime}|${s.recurringEndTime}';
+      if (!seenRules.add(ruleKey)) continue;
+      initialSlots.add(
+        _WeeklySlotDraft(
+          weekday: s.recurringWeekday!,
+          name: s.name,
+          startTime: s.recurringStartTime!,
+          endTime: s.recurringEndTime!,
+          address: s.address,
+          isUnlimitedCapacity: s.isUnlimitedCapacity,
+          capacity: s.capacity,
+        ),
+      );
     }
+
+    final generated = await Navigator.of(context).push<List<_SessionDraft>>(
+      MaterialPageRoute(
+        builder: (_) => _RecurringScheduleScreen(initialSlots: initialSlots),
+      ),
+    );
+    if (generated == null || generated.isEmpty) return;
+
+    setState(() {
+      // Each placeholder that matches a still-present weekly rule gets
+      // swapped out for the freshly generated sessions sharing that rule -
+      // any pack that referenced it now references all of them instead, so
+      // e.g. a "Beginner" pack keeps covering every regenerated Monday
+      // session, not just the first one.
+      final replaced = <_SessionDraft>{};
+      for (final placeholder in placeholders) {
+        final matches = generated
+            .where(
+              (g) =>
+                  g.name == placeholder.name &&
+                  g.recurringWeekday == placeholder.recurringWeekday &&
+                  g.recurringStartTime == placeholder.recurringStartTime &&
+                  g.recurringEndTime == placeholder.recurringEndTime,
+            )
+            .toList();
+        if (matches.isEmpty) continue;
+        replaced.add(placeholder);
+        for (final pack in _packs) {
+          if (pack.selectedSessions.remove(placeholder)) {
+            for (final m in matches) {
+              if (!pack.selectedSessions.contains(m)) {
+                pack.selectedSessions.add(m);
+              }
+            }
+          }
+        }
+      }
+      _sessions.removeWhere(replaced.contains);
+      _sessions.addAll(generated);
+    });
   }
 
+  // Editing an existing session always uses the specific-date sheet,
+  // regardless of how it was originally created (direct or recurring).
   Future<void> _openSessionSheet({_SessionDraft? existing}) async {
     final nameCtrl = TextEditingController(text: existing?.name ?? '');
     final addressCtrl = TextEditingController(text: existing?.address ?? '');
@@ -1542,6 +1625,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
               name: s.name,
               isUnlimitedCapacity: s.isUnlimitedCapacity,
               capacity: s.capacity,
+              weekday: s.recurringWeekday,
+              startTimeMinutes: s.recurringStartTime != null
+                  ? s.recurringStartTime!.hour * 60 +
+                        s.recurringStartTime!.minute
+                  : null,
+              endTimeMinutes: s.recurringEndTime != null
+                  ? s.recurringEndTime!.hour * 60 + s.recurringEndTime!.minute
+                  : null,
             ),
           )
           .toList();
@@ -2755,7 +2846,12 @@ String _formatFullDatetime(DateTime dt) =>
 /// a date range) and generates the matching list of [_SessionDraft]s, shown
 /// as a preview before the caller adds them to the event's session list.
 class _RecurringScheduleScreen extends StatefulWidget {
-  const _RecurringScheduleScreen();
+  // Pre-fills the weekly rules - e.g. when reusing a template whose sessions
+  // came from this same screen, so the organizer only has to pick a new
+  // date range instead of recreating every weekly slot from scratch.
+  final List<_WeeklySlotDraft> initialSlots;
+
+  const _RecurringScheduleScreen({this.initialSlots = const []});
 
   @override
   State<_RecurringScheduleScreen> createState() =>
@@ -2765,7 +2861,7 @@ class _RecurringScheduleScreen extends StatefulWidget {
 class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
   DateTime? _rangeStart;
   DateTime? _rangeEnd;
-  final List<_WeeklySlotDraft> _slots = [];
+  late final List<_WeeklySlotDraft> _slots = List.of(widget.initialSlots);
   List<_SessionDraft>? _preview;
 
   String _fmtDate(DateTime? d) =>
@@ -3108,6 +3204,9 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
             address: slot.address,
             isUnlimitedCapacity: slot.isUnlimitedCapacity,
             capacity: slot.capacity,
+            recurringWeekday: slot.weekday,
+            recurringStartTime: slot.startTime,
+            recurringEndTime: slot.endTime,
           ),
         );
         cursor = cursor.add(const Duration(days: 7));
