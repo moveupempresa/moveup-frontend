@@ -13,6 +13,7 @@ import '../widgets/event_mini_card.dart';
 import '../widgets/following_profile_card.dart';
 import '../widgets/notification_bell_button.dart';
 import '../widgets/profile_mini_card.dart';
+import '../widgets/style_category_picker.dart';
 import 'event_detail_screen.dart';
 import 'public_profile_screen.dart';
 
@@ -59,21 +60,32 @@ class ExploreScreenState extends State<ExploreScreen> {
   // plain title search.
   String? _expandedPicker;
   final _filterInputController = TextEditingController();
+  // Selection state for the 'style' picker only - unlike price, it's
+  // chips (the same catalog event_form_screen uses), not free text.
+  final _selectedStyles = <String>{};
 
   String? _searchTitle;
-  String? _filterCity;
+  // Cities already applied to the search, plus the working set shown (and
+  // still editable - add/remove) in the picker before "Aplicar" commits it -
+  // same two-set pattern as style/eventType, so adding Madrid never silently
+  // drops Barcelona.
+  final _filterCities = <String>{};
+  final _selectedCities = <String>{};
   String? _filterStyle;
   DateTime? _filterDateFrom;
   DateTime? _filterDateTo;
   double? _filterMaxPrice;
-  EventType? _filterEventType;
+  final _filterEventTypes = <EventType>{};
+  // Event-type chips only apply the Set above (and reload) once this is
+  // pressed - matches the style picker's "pick several, then Aplicar" flow.
+  final _selectedEventTypes = <EventType>{};
 
   bool get _hasFilterValues =>
-      _filterCity != null ||
+      _filterCities.isNotEmpty ||
       _filterStyle != null ||
       _filterDateFrom != null ||
       _filterMaxPrice != null ||
-      _filterEventType != null;
+      _filterEventTypes.isNotEmpty;
 
   bool get _isSearching => _hasFilterValues || _searchTitle != null;
 
@@ -172,7 +184,7 @@ class ExploreScreenState extends State<ExploreScreen> {
       final events = await EventService.getPublicEvents(
         token: widget.token,
         title: _searchTitle,
-        city: _filterCity,
+        cities: _filterCities.isEmpty ? null : _filterCities.toList(),
         style: _filterStyle,
         dateFrom: _filterDateFrom,
         // Include the whole last day of the range, not just its midnight.
@@ -180,7 +192,7 @@ class ExploreScreenState extends State<ExploreScreen> {
           const Duration(hours: 23, minutes: 59, seconds: 59),
         ),
         maxPrice: _filterMaxPrice,
-        eventType: _filterEventType,
+        eventTypes: _filterEventTypes.isEmpty ? null : _filterEventTypes.toList(),
       );
       if (mounted) setState(() => _events = events);
     } catch (e) {
@@ -223,14 +235,16 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   // Formatted for the carousel "has value" indicator and the chips summary.
   String? _filterValue(String key) => switch (key) {
-    'city' => _filterCity,
+    'city' => _filterCities.isEmpty ? null : _filterCities.join(', '),
     'style' => _filterStyle,
     'price' =>
       _filterMaxPrice != null
           ? '${_filterMaxPrice!.toStringAsFixed(0)} €'
           : null,
     'date' => _dateFilterLabel(),
-    'eventType' => _filterEventType?.label,
+    'eventType' => _filterEventTypes.isEmpty
+        ? null
+        : _filterEventTypes.map((t) => t.label).join(', '),
     _ => null,
   };
 
@@ -244,18 +258,25 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   // Raw current value for a text filter, used to prefill its inline input.
   String? _rawValueFor(String key) => switch (key) {
-    'city' => _filterCity,
-    'style' => _filterStyle,
     'price' => _filterMaxPrice?.toStringAsFixed(0),
     _ => null,
   };
 
   String _hintFor(String key) => switch (key) {
-    'city' => 'Ciudad',
-    'style' => 'Estilo (#urbano #rave)',
     'price' => 'Precio máximo (ej: 30)',
     _ => '',
   };
+
+  // Mirrors the backend's own tokenizing of the style filter (eventController
+  // splits on the same separators) so reopening the picker after applying a
+  // filter re-selects the right chips.
+  Set<String> _styleTokens(String? value) => value == null || value.isEmpty
+      ? {}
+      : value
+            .split(RegExp(r'[,#\s]+'))
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toSet();
 
   void _submitSearch(String value) {
     setState(() => _searchTitle = value.trim().isEmpty ? null : value.trim());
@@ -280,6 +301,19 @@ class ExploreScreenState extends State<ExploreScreen> {
         return;
       }
       _expandedPicker = key;
+      if (key == 'style') {
+        _selectedStyles
+          ..clear()
+          ..addAll(_styleTokens(_filterStyle));
+        return;
+      }
+      if (key == 'city') {
+        _selectedCities
+          ..clear()
+          ..addAll(_filterCities);
+        _filterInputController.clear();
+        return;
+      }
       _filterInputController.text = _rawValueFor(key) ?? '';
       _filterInputController.selection = TextSelection.collapsed(
         offset: _filterInputController.text.length,
@@ -291,15 +325,48 @@ class ExploreScreenState extends State<ExploreScreen> {
     final value = _filterInputController.text.trim();
     setState(() {
       switch (key) {
-        case 'city':
-          _filterCity = value.isEmpty ? null : value;
-        case 'style':
-          _filterStyle = value.isEmpty ? null : value;
         case 'price':
           _filterMaxPrice = value.isEmpty
               ? null
               : double.tryParse(value.replaceAll(',', '.'));
       }
+      _expandedPicker = null;
+    });
+    _loadEvents();
+  }
+
+  void _addCityChip() {
+    final value = _filterInputController.text.trim();
+    if (value.isEmpty) return;
+    setState(() {
+      _selectedCities.add(value);
+      _filterInputController.clear();
+    });
+  }
+
+  void _removeCityChip(String city) {
+    setState(() => _selectedCities.remove(city));
+  }
+
+  void _applyCityFilter() {
+    setState(() {
+      _filterCities
+        ..clear()
+        ..addAll(_selectedCities);
+      _expandedPicker = null;
+    });
+    _loadEvents();
+  }
+
+  void _toggleStyleChip(String style) {
+    setState(() {
+      if (!_selectedStyles.remove(style)) _selectedStyles.add(style);
+    });
+  }
+
+  void _applyStyleFilter() {
+    setState(() {
+      _filterStyle = _selectedStyles.isEmpty ? null : _selectedStyles.join(', ');
       _expandedPicker = null;
     });
     _loadEvents();
@@ -369,13 +436,28 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   void _toggleEventTypePicker() {
     setState(() {
-      _expandedPicker = _expandedPicker == 'eventType' ? null : 'eventType';
+      if (_expandedPicker == 'eventType') {
+        _expandedPicker = null;
+        return;
+      }
+      _expandedPicker = 'eventType';
+      _selectedEventTypes
+        ..clear()
+        ..addAll(_filterEventTypes);
     });
   }
 
-  void _selectEventTypeFilter(EventType type) {
+  void _toggleEventTypeChip(EventType type) {
     setState(() {
-      _filterEventType = _filterEventType == type ? null : type;
+      if (!_selectedEventTypes.remove(type)) _selectedEventTypes.add(type);
+    });
+  }
+
+  void _applyEventTypeFilter() {
+    setState(() {
+      _filterEventTypes
+        ..clear()
+        ..addAll(_selectedEventTypes);
       _expandedPicker = null;
     });
     _loadEvents();
@@ -396,16 +478,19 @@ class ExploreScreenState extends State<ExploreScreen> {
     setState(() {
       switch (key) {
         case 'city':
-          _filterCity = null;
+          _filterCities.clear();
+          _selectedCities.clear();
         case 'style':
           _filterStyle = null;
+          _selectedStyles.clear();
         case 'date':
           _filterDateFrom = null;
           _filterDateTo = null;
         case 'price':
           _filterMaxPrice = null;
         case 'eventType':
-          _filterEventType = null;
+          _filterEventTypes.clear();
+          _selectedEventTypes.clear();
       }
     });
     _loadEvents();
@@ -413,12 +498,15 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   void _clearAllFilters() {
     setState(() {
-      _filterCity = null;
+      _filterCities.clear();
+      _selectedCities.clear();
       _filterStyle = null;
+      _selectedStyles.clear();
       _filterDateFrom = null;
       _filterDateTo = null;
       _filterMaxPrice = null;
-      _filterEventType = null;
+      _filterEventTypes.clear();
+      _selectedEventTypes.clear();
       _expandedPicker = null;
     });
     _loadEvents();
@@ -686,23 +774,38 @@ class ExploreScreenState extends State<ExploreScreen> {
   Widget _buildEventTypeChips(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: EventType.values
-            .map(
-              (t) => ChoiceChip(
-                label: Text(t.label),
-                selected: _filterEventType == t,
-                onSelected: (_) => _selectEventTypeFilter(t),
-              ),
-            )
-            .toList(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: EventType.values
+                .map(
+                  (t) => FilterChip(
+                    label: Text(t.label),
+                    selected: _selectedEventTypes.contains(t),
+                    onSelected: (_) => _toggleEventTypeChip(t),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _applyEventTypeFilter,
+              child: const Text('Aplicar'),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildTextFilterInput(BuildContext context, String key) {
+    if (key == 'style') return _buildStyleFilterPicker(context);
+    if (key == 'city') return _buildCityFilterPicker(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -738,11 +841,104 @@ class ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
+  Widget _buildStyleFilterPicker(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 280),
+            child: SingleChildScrollView(
+              child: StyleCategoryPicker(
+                selected: _selectedStyles,
+                onToggle: _toggleStyleChip,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _applyStyleFilter,
+              child: const Text('Aplicar'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCityFilterPicker(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _filterInputController,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    hintText: 'Añadir ciudad',
+                    isDense: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addCityChip(),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filled(
+                onPressed: _filterInputController.text.trim().isEmpty
+                    ? null
+                    : _addCityChip,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+          if (_selectedCities.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: _selectedCities
+                  .map(
+                    (city) => InputChip(
+                      label: Text(city),
+                      onDeleted: () => _removeCityChip(city),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _applyCityFilter,
+              child: const Text('Aplicar'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildActiveFilterChips(BuildContext context) {
     final chips = <Widget>[];
-    if (_filterCity != null) {
+    if (_filterCities.isNotEmpty) {
       chips.add(
-        _summaryChip('Ciudad: $_filterCity', () => _clearFilter('city')),
+        _summaryChip(
+          'Ciudad: ${_filterCities.join(', ')}',
+          () => _clearFilter('city'),
+        ),
       );
     }
     if (_filterStyle != null) {
@@ -761,10 +957,10 @@ class ExploreScreenState extends State<ExploreScreen> {
         ),
       );
     }
-    if (_filterEventType != null) {
+    if (_filterEventTypes.isNotEmpty) {
       chips.add(
         _summaryChip(
-          'Tipo: ${_filterEventType!.label}',
+          'Tipo: ${_filterEventTypes.map((t) => t.label).join(', ')}',
           () => _clearFilter('eventType'),
         ),
       );
@@ -821,6 +1017,12 @@ class ExploreScreenState extends State<ExploreScreen> {
       padding: const EdgeInsets.symmetric(vertical: 16),
       children: [
         _buildEventSection(
+          'Para ti',
+          sections.forYou,
+          emptyMessage:
+              'Guarda o resérvate a eventos para recibir recomendaciones',
+        ),
+        _buildEventSection(
           'Cerca de ti',
           sections.nearYou,
           emptyMessage: sections.viewerHasLocation
@@ -838,7 +1040,7 @@ class ExploreScreenState extends State<ExploreScreen> {
           emptyMessage: 'Todavía no hay eventos populares',
         ),
         _buildEventSection(
-          'Castings / Audiciones',
+          'Castings y audiciones',
           sections.castings,
           emptyMessage: 'Todavía no hay castings ni audiciones publicados',
         ),
@@ -846,12 +1048,6 @@ class ExploreScreenState extends State<ExploreScreen> {
           'Perfiles populares',
           sections.popularProfiles,
           emptyMessage: 'Todavía no hay perfiles populares',
-        ),
-        _buildEventSection(
-          'Para ti',
-          sections.forYou,
-          emptyMessage:
-              'Guarda o resérvate a eventos para recibir recomendaciones',
         ),
       ],
     );

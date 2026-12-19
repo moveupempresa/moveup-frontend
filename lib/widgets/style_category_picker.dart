@@ -40,21 +40,62 @@ class _StyleCategoryPickerState extends State<StyleCategoryPicker> {
     setState(_customController.clear);
   }
 
+  // Tapping a category's title selects every style in it in one go - or, if
+  // all of them are already selected, clears just that group. Styles already
+  // selected when some (not all) of the group is picked are left alone, so
+  // this never silently drops a choice the user made individually.
+  void _toggleCategory(List<String> styles) {
+    final allSelected = styles.every(widget.selected.contains);
+    for (final style in styles) {
+      if (allSelected || !widget.selected.contains(style)) {
+        widget.onToggle(style);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final category in danceStyleCategories.entries) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              category.key,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
+          () {
+            final allSelected = category.value.every(widget.selected.contains);
+            final anySelected = category.value.any(widget.selected.contains);
+            final tint = allSelected || anySelected
+                ? colorScheme.primary
+                : colorScheme.outline;
+            return InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _toggleCategory(category.value),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      allSelected
+                          ? Icons.check_box
+                          : anySelected
+                          ? Icons.indeterminate_check_box
+                          : Icons.check_box_outline_blank,
+                      size: 20,
+                      color: tint,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      category.key,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: allSelected ? colorScheme.primary : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }(),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,

@@ -292,26 +292,27 @@ class EventService {
   static Future<List<Event>> getPublicEvents({
     required String token,
     String? title,
-    String? city,
+    List<String>? cities,
     String? style,
     String? username,
     String? userId,
     DateTime? dateFrom,
     DateTime? dateTo,
     double? maxPrice,
-    EventType? eventType,
+    List<EventType>? eventTypes,
     bool savedOnly = false,
   }) async {
     final queryParams = <String, String>{
       if (title != null && title.isNotEmpty) 'title': title,
-      if (city != null && city.isNotEmpty) 'city': city,
+      if (cities != null && cities.isNotEmpty) 'city': cities.join(','),
       if (style != null && style.isNotEmpty) 'style': style,
       if (username != null && username.isNotEmpty) 'username': username,
       if (userId != null && userId.isNotEmpty) 'userId': userId,
       if (dateFrom != null) 'dateFrom': dateFrom.toUtc().toIso8601String(),
       if (dateTo != null) 'dateTo': dateTo.toUtc().toIso8601String(),
       if (maxPrice != null) 'maxPrice': maxPrice.toString(),
-      if (eventType != null) 'eventType': eventType.value,
+      if (eventTypes != null && eventTypes.isNotEmpty)
+        'eventType': eventTypes.map((t) => t.value).join(','),
       if (savedOnly) 'savedOnly': 'true',
     };
 
