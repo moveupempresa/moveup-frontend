@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../models/pack.dart';
 import '../models/session.dart';
@@ -231,46 +232,21 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
               ],
               if (_showsPaymentDisclaimer) ...[
                 const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.shade50,
-                    border: Border.all(color: Colors.amber.shade200),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 18,
-                            color: Colors.amber.shade800,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Información sobre tu pago',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.amber.shade900,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'El pago se realizó ${widget.pack.paymentType == PaymentType.online ? 'a través de la plataforma del organizador' : 'directamente a ${widget.organizerName}'} mediante ${pack.paymentType.label}. '
-                        'Cancelar tu reserva no genera un reembolso automático.',
-                        style: Theme.of(ctx).textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Si deseas solicitar una devolución, contacta con ${widget.organizerName}.',
-                        style: Theme.of(ctx).textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
+                AtryumPaymentNotice(
+                  icon: Icons.info_outline,
+                  title: 'Información sobre tu pago',
+                  children: [
+                    Text(
+                      'El pago se realizó ${widget.pack.paymentType == PaymentType.online ? 'a través de la plataforma del organizador' : 'directamente a ${widget.organizerName}'} mediante ${pack.paymentType.label}. '
+                      'Cancelar tu reserva no genera un reembolso automático.',
+                      style: Theme.of(ctx).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Si deseas solicitar una devolución, contacta con ${widget.organizerName}.',
+                      style: Theme.of(ctx).textTheme.bodyMedium,
+                    ),
+                  ],
                 ),
               ],
               const SizedBox(height: 24),
@@ -557,7 +533,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) Navigator.of(context).pop(_currentStatus);
       },
-      child: Scaffold(
+      child: AtryumScaffold(
         appBar: AppBar(title: Text(pack.name)),
         body: AbsorbPointer(
           absorbing: _isLoading,

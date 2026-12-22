@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../config/api_config.dart';
 import '../models/contact_info.dart';
@@ -148,7 +149,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: Text(_username ?? 'Perfil')),
       body: SafeArea(child: _buildBody(context)),
     );
@@ -193,13 +194,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           SliverPersistentHeader(
             pinned: true,
             delegate: SliverTabBarDelegate(
-              TabBar(
-                tabs: const [
-                  Tab(text: 'Galería'),
-                  Tab(text: 'Eventos'),
-                ],
-                labelColor: Theme.of(context).colorScheme.primary,
-              ),
+              const AtryumTabStrip(tabs: [Text('Galería'), Text('Eventos')]),
             ),
           ),
         ],
@@ -228,7 +223,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
-                radius: 40,
+                radius: 38,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                 backgroundImage: profile.profileImage != null
                     ? NetworkImage(ApiConfig.mediaUrl(profile.profileImage!))
                     : null,
@@ -254,10 +250,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       const SizedBox(height: 2),
                       Text(
                         profile.artisticName,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -279,12 +274,16 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                             color: Theme.of(context).colorScheme.outline,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            locationText,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.outline,
-                                ),
+                          Flexible(
+                            child: Text(
+                              locationText,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.outline,
+                                  ),
+                            ),
                           ),
                         ],
                       ),
@@ -293,10 +292,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '${profile.experience} ${profile.experience == 1 ? 'año' : 'años'} de experiencia',
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                       ),
                     ],
                   ],

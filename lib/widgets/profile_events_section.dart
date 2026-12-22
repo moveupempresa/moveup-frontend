@@ -116,7 +116,6 @@ class _ProfileEventsSectionState extends State<ProfileEventsSection> {
             const Spacer(),
             if (showToggle)
               ToggleButtons(
-                borderRadius: BorderRadius.circular(8),
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 32),
                 isSelected: [
                   _viewMode == _ViewMode.list,

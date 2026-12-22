@@ -97,7 +97,6 @@ class SessionsSectionState<T> extends State<SessionsSection<T>> {
             const Spacer(),
             if (items.isNotEmpty)
               ToggleButtons(
-                borderRadius: BorderRadius.circular(8),
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 28),
                 isSelected: [
                   _viewMode == _SessionsViewMode.list,

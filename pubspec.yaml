@@ -1,7 +1,7 @@
 name: move_up_app
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+13
+version: 0.1.0+14
 
 environment:
   sdk: ^3.8.1
@@ -33,3 +33,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/atryum/symbol.png
+    - assets/atryum/wordmark.png
+    - assets/atryum/dark.webp
+    - assets/atryum/light.jpg
+  fonts:
+    - family: InterTight
+      fonts:
+        - asset: assets/atryum/InterTight.ttf

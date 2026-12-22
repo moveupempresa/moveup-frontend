@@ -10,6 +10,7 @@ import '../services/app_location_service.dart';
 import '../services/event_service.dart';
 import '../services/notification_service.dart';
 import '../services/push_notification_service.dart';
+import '../widgets/atryum_controls.dart';
 import 'create_screen.dart';
 import 'event_detail_screen.dart';
 import 'explore_screen.dart';
@@ -225,9 +226,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
 
-    return Scaffold(
+    return AtryumScaffold(
+      extendBody: _selectedIndex == _exploreTabIndex,
       body: IndexedStack(index: _selectedIndex, children: screens),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AtryumNavigation(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() => _selectedIndex = index);
@@ -243,28 +245,6 @@ class _HomeScreenState extends State<HomeScreen> {
             _mySpaceKey.currentState?.refreshMySpace();
           }
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Explorar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: 'Crear',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.window_outlined),
-            selectedIcon: Icon(Icons.window),
-            label: 'Mi espacio',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Perfil',
-          ),
-        ],
       ),
     );
   }

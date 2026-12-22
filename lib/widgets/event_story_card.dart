@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'atryum_controls.dart';
+import '../constants/atryum_style.dart';
 
 import '../config/api_config.dart';
 import '../models/event.dart';
@@ -51,15 +53,7 @@ class EventStoryCard extends StatelessWidget {
           if (coverUrl != null)
             Image.network(ApiConfig.mediaUrl(coverUrl), fit: BoxFit.cover)
           else
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF17213A), Color(0xFF0F5B4E)],
-                ),
-              ),
-            ),
+            const AtryumCover(),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -90,6 +84,7 @@ class EventStoryCard extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
+                    fontFamily: AtryumStyle.family,
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
                     fontSize: 26,

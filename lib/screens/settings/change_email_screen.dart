@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/atryum_controls.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/user_service.dart';
@@ -38,11 +39,15 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
     final newEmail = _emailController.text.trim();
     setState(() => _isLoading = true);
     try {
-      await UserService.requestEmailChange(token: widget.token, newEmail: newEmail);
+      await UserService.requestEmailChange(
+        token: widget.token,
+        newEmail: newEmail,
+      );
       if (!mounted) return;
       final updatedUser = await Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => ConfirmEmailChangeScreen(token: widget.token, newEmail: newEmail),
+          builder: (_) =>
+              ConfirmEmailChangeScreen(token: widget.token, newEmail: newEmail),
         ),
       );
       if (updatedUser != null && mounted) {
@@ -50,7 +55,9 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
       }
     } on AuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -59,7 +66,7 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Cambiar correo')),
       body: SafeArea(
         child: Padding(
@@ -69,12 +76,16 @@ class _ChangeEmailScreenState extends State<ChangeEmailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Ingresa el nuevo correo. Te enviaremos un código de verificación.'),
+                const Text(
+                  'Ingresa el nuevo correo. Te enviaremos un código de verificación.',
+                ),
                 const SizedBox(height: 24),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Nuevo correo electrónico'),
+                  decoration: const InputDecoration(
+                    labelText: 'Nuevo correo electrónico',
+                  ),
                   validator: _validateEmail,
                 ),
                 const SizedBox(height: 24),

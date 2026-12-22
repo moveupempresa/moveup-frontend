@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../config/api_config.dart';
 import '../models/event.dart';
@@ -137,8 +138,9 @@ class ProfileScreenState extends State<ProfileScreen> {
         : _user.username;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Perfil'),
+        title: const AtryumTitle('Perfil'),
         actions: [
           NotificationBellButton(
             hasUnread: widget.hasUnreadNotifications,
@@ -177,13 +179,7 @@ class ProfileScreenState extends State<ProfileScreen> {
             SliverPersistentHeader(
               pinned: true,
               delegate: SliverTabBarDelegate(
-                TabBar(
-                  tabs: const [
-                    Tab(text: 'Galería'),
-                    Tab(text: 'Eventos'),
-                  ],
-                  labelColor: Theme.of(context).colorScheme.primary,
-                ),
+                const AtryumTabStrip(tabs: [Text('Galería'), Text('Eventos')]),
               ),
             ),
           ],
@@ -210,7 +206,8 @@ class ProfileScreenState extends State<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
-                radius: 40,
+                radius: 38,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                 backgroundImage: _profile.profileImage != null
                     ? NetworkImage(ApiConfig.mediaUrl(_profile.profileImage!))
                     : null,
@@ -236,10 +233,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 2),
                       Text(
                         _profile.artisticName,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ],
                     if (locationText.isNotEmpty) ...[
@@ -252,12 +248,16 @@ class ProfileScreenState extends State<ProfileScreen> {
                             color: Theme.of(context).colorScheme.outline,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            locationText,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.outline,
-                                ),
+                          Flexible(
+                            child: Text(
+                              locationText,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.outline,
+                                  ),
+                            ),
                           ),
                         ],
                       ),
@@ -266,10 +266,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '${_profile.experience} ${_profile.experience == 1 ? 'año' : 'años'} de experiencia',
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                       ),
                     ],
                   ],
@@ -288,33 +287,39 @@ class ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _NetworkStat(
-                    count: _followersCount,
-                    label: 'Seguidores',
-                    onTap: () => _openNetwork(NetworkMode.followers),
-                  ),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _NetworkStat(
+                        count: _followersCount,
+                        label: 'Seguidores',
+                        onTap: () => _openNetwork(NetworkMode.followers),
+                      ),
+                    ),
+                    const VerticalDivider(width: 1, thickness: 1),
+                    Expanded(
+                      child: _NetworkStat(
+                        count: _followingCount,
+                        label: 'Seguidos',
+                        onTap: () => _openNetwork(NetworkMode.following),
+                      ),
+                    ),
+                    const VerticalDivider(width: 1, thickness: 1),
+                    Expanded(
+                      child: _NetworkStat(
+                        count: _favoritesCount,
+                        label: 'Favoritos',
+                        onTap: () => _openNetwork(NetworkMode.favorites),
+                      ),
+                    ),
+                  ],
                 ),
-                const VerticalDivider(width: 1, thickness: 1),
-                Expanded(
-                  child: _NetworkStat(
-                    count: _followingCount,
-                    label: 'Seguidos',
-                    onTap: () => _openNetwork(NetworkMode.following),
-                  ),
-                ),
-                const VerticalDivider(width: 1, thickness: 1),
-                Expanded(
-                  child: _NetworkStat(
-                    count: _favoritesCount,
-                    label: 'Favoritos',
-                    onTap: () => _openNetwork(NetworkMode.favorites),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 20),

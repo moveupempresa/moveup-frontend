@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../config/api_config.dart';
 import '../models/pack.dart';
@@ -139,7 +140,10 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
-  Future<void> _rejectPaymentProof(Registrant r, {required String packId}) async {
+  Future<void> _rejectPaymentProof(
+    Registrant r, {
+    required String packId,
+  }) async {
     try {
       await RegistrationService.rejectPaymentProof(
         token: widget.token,
@@ -181,7 +185,11 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
           Expanded(child: Text('Alumno', style: style)),
           SizedBox(
             width: _attendanceColumnWidth,
-            child: Text('Asistencia', textAlign: TextAlign.center, style: style),
+            child: Text(
+              'Asistencia',
+              textAlign: TextAlign.center,
+              style: style,
+            ),
           ),
           const SizedBox(width: _dividerColumnWidth),
           SizedBox(
@@ -353,7 +361,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
   @override
   Widget build(BuildContext context) {
     final sessionStart = widget.sessionStart;
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(
         title: sessionStart != null
             ? Column(
@@ -442,7 +450,8 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                       ),
                     ]
                   : null;
-              final sessionPaymentButton = isSession && _canToggleRegistrantPayment(r)
+              final sessionPaymentButton =
+                  isSession && _canToggleRegistrantPayment(r)
                   ? IconButton(
                       icon: Icon(
                         r.hasPaid ? Icons.paid : Icons.money_off,
@@ -453,10 +462,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                       tooltip: r.hasPaid
                           ? 'Marcar como no pagado'
                           : 'Marcar como pagado',
-                      onPressed: () => _togglePaid(
-                        r,
-                        packId: r.viaPackId!,
-                      ),
+                      onPressed: () => _togglePaid(r, packId: r.viaPackId!),
                     )
                   : null;
               final paymentButtons = <Widget>[

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../models/profile.dart';
 import '../models/user.dart';
@@ -61,7 +62,7 @@ class _SessionGateState extends State<SessionGate> {
   Widget build(BuildContext context) {
     switch (_status) {
       case _SessionStatus.loading:
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return const AtryumScaffold(body: Center(child: AtryumLogo()));
       case _SessionStatus.unauthenticated:
         return const LoginScreen();
       case _SessionStatus.authenticated:

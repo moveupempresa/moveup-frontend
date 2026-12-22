@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../models/popular_profile.dart';
 import '../services/auth_service.dart';
@@ -149,7 +150,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Mi red')),
       body: Column(
         children: [

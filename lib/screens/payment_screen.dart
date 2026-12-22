@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -192,7 +193,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       // the hold active in the background - cancelling it must be an
       // explicit choice via the button below, not an accidental swipe.
       canPop: false,
-      child: Scaffold(
+      child: AtryumScaffold(
         appBar: AppBar(
           title: const Text('Pago'),
           automaticallyImplyLeading: false,
@@ -359,40 +360,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   Widget _buildHoldBanner(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.amber.shade50,
-        border: Border.all(color: Colors.amber.shade200),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.timer_outlined,
-                size: 18,
-                color: Colors.amber.shade800,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Tu plaza está guardada · $_remainingLabel',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.amber.shade900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Sal de ATRYUM para hacer el pago y vuelve para pulsar «Confirmar reserva» antes de que termine el tiempo. El pago por sí solo no confirma tu reserva.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ],
-      ),
+    return AtryumPaymentNotice(
+      icon: Icons.timer_outlined,
+      title: 'Tu plaza está guardada · $_remainingLabel',
+      children: [
+        Text(
+          'Sal de ATRYUM para hacer el pago y vuelve para pulsar «Confirmar reserva» antes de que termine el tiempo. El pago por sí solo no confirma tu reserva.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ],
     );
   }
 

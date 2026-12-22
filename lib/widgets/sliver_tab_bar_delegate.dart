@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Pins a TabBar as a sliver header, for profile-style screens where a
 /// scrollable header sits above a sticky TabBar (see NestedScrollView).
 class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar tabBar;
+  final PreferredSizeWidget tabBar;
 
   SliverTabBarDelegate(this.tabBar);
 
@@ -20,7 +20,9 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: overlapsContent
+          ? Theme.of(context).scaffoldBackgroundColor
+          : Colors.transparent,
       child: tabBar,
     );
   }

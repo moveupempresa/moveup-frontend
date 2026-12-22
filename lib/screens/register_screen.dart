@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../services/auth_service.dart';
 import '../services/auth_storage_service.dart';
@@ -102,7 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Regístrate')),
       body: SafeArea(
         child: Center(
@@ -114,6 +115,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Center(child: AtryumLogo()),
+                  const SizedBox(height: 24),
                   Text(
                     'Crea una cuenta',
                     style: Theme.of(context).textTheme.headlineMedium,

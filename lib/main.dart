@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:move_up_app/constants/atryum_style.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:move_up_app/screens/session_gate.dart';
 import 'package:move_up_app/services/push_notification_service.dart';
@@ -23,6 +24,7 @@ class MainApp extends StatelessWidget {
       valueListenable: themeModeNotifier,
       builder: (context, mode, _) {
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           locale: const Locale('es', 'ES'),
           supportedLocales: const [Locale('es', 'ES'), Locale('en')],
           localizationsDelegates: const [
@@ -30,8 +32,8 @@ class MainApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          theme: ThemeData(useMaterial3: true, brightness: Brightness.light),
-          darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
+          theme: AtryumStyle.theme(Brightness.light),
+          darkTheme: AtryumStyle.theme(Brightness.dark),
           themeMode: mode,
           // Tapping anywhere outside a text field dismisses the keyboard -
           // without this, screens with search/filter inputs (Explorar, etc.)

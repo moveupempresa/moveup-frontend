@@ -138,7 +138,6 @@ class _EventosSectionState extends State<EventosSection> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: ToggleButtons(
-              borderRadius: BorderRadius.circular(8),
               constraints: const BoxConstraints(minWidth: 40, minHeight: 32),
               isSelected: [_viewMode == _ViewMode.list, _viewMode == _ViewMode.calendar],
               onPressed: (index) => setState(() {

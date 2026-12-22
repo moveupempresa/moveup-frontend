@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../services/auth_service.dart';
 
@@ -73,7 +74,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       );
     } on AuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -82,7 +85,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Verificar código')),
       body: SafeArea(
         child: Center(
@@ -103,21 +106,27 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   TextFormField(
                     controller: _codeController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Código de verificación'),
+                    decoration: const InputDecoration(
+                      labelText: 'Código de verificación',
+                    ),
                     validator: _validateCode,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Nueva contraseña'),
+                    decoration: const InputDecoration(
+                      labelText: 'Nueva contraseña',
+                    ),
                     validator: _validatePassword,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Confirmar contraseña'),
+                    decoration: const InputDecoration(
+                      labelText: 'Confirmar contraseña',
+                    ),
                     validator: _validateConfirmPassword,
                   ),
                   const SizedBox(height: 24),

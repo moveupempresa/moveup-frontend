@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/atryum_controls.dart';
 
 import '../../models/profile.dart';
 import '../../models/user.dart';
@@ -20,7 +21,7 @@ class ContactMethodsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Métodos de contacto')),
       body: SafeArea(
         child: SingleChildScrollView(

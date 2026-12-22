@@ -83,11 +83,13 @@ class _StyleCategoryPickerState extends State<StyleCategoryPicker> {
                       color: tint,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      category.key,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: allSelected ? colorScheme.primary : null,
+                    Expanded(
+                      child: Text(
+                        category.key,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: allSelected ? colorScheme.primary : null,
+                        ),
                       ),
                     ),
                   ],

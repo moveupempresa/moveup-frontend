@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
+import '../constants/atryum_style.dart';
 
 import '../models/event_template.dart';
 import '../models/user.dart';
@@ -133,7 +135,8 @@ class _CreateScreenState extends State<CreateScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Crear')),
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const AtryumTitle('Crear')),
       body: _isPro ? _buildProContent() : _buildFreeContent(),
     );
   }
@@ -142,29 +145,66 @@ class _CreateScreenState extends State<CreateScreen> {
     return RefreshIndicator(
       onRefresh: _loadTemplates,
       child: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AtryumStyle.inset),
         children: [
-          const SizedBox(height: 16),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.event_outlined, size: 32),
-              title: Text(
-                'Evento',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              subtitle: const Text('Clase, workshop, battle, fiesta y más'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).push<bool>(
-                  MaterialPageRoute(
-                    builder: (_) => EventFormScreen(token: widget.token),
+            clipBehavior: Clip.antiAlias,
+            margin: EdgeInsets.zero,
+            child: Stack(
+              children: [
+                const Positioned.fill(child: AtryumCover()),
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(gradient: AtryumStyle.shade),
                   ),
-                );
-              },
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 8,
-              ),
+                ),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) => EventFormScreen(token: widget.token),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const AtryumActionIcon(Icons.add_rounded),
+                          const SizedBox(height: 40),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Evento',
+                                  style: AtryumStyle.display(
+                                    30,
+                                    heavy: true,
+                                    color: AtryumStyle.white,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                color: AtryumStyle.white,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Clase, workshop, battle, fiesta y más',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: AtryumStyle.platinum),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           ..._buildTemplatesSection(),
@@ -228,34 +268,36 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Widget _buildFreeContent() {
     final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.workspace_premium, size: 64, color: colorScheme.primary),
-          const SizedBox(height: 24),
-          Text(
-            'Solo para usuarios Pro',
-            style: Theme.of(context).textTheme.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Crea y publica eventos, gestiona reservas y mucho más con el plan Pro.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.workspace_premium, size: 64, color: colorScheme.primary),
+            const SizedBox(height: 24),
+            Text(
+              'Solo para usuarios Pro',
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 32),
-          FilledButton.icon(
-            onPressed: _goToPro,
-            icon: const Icon(Icons.workspace_premium_outlined),
-            label: const Text('Actualizar a Pro'),
-            style: FilledButton.styleFrom(minimumSize: const Size(200, 52)),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Text(
+              'Crea y publica eventos, gestiona reservas y mucho más con el plan Pro.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            FilledButton.icon(
+              onPressed: _goToPro,
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: const Text('Actualizar a Pro'),
+              style: FilledButton.styleFrom(minimumSize: const Size(200, 52)),
+            ),
+          ],
+        ),
       ),
     );
   }

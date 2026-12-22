@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../models/profile.dart';
 import '../models/user.dart';
@@ -27,7 +28,7 @@ class SetupContactMethodScreen extends StatelessWidget {
     // to back out to the login screen underneath without setting one.
     return PopScope(
       canPop: false,
-      child: Scaffold(
+      child: AtryumScaffold(
         appBar: AppBar(
           title: const Text('Método de contacto'),
           automaticallyImplyLeading: false,

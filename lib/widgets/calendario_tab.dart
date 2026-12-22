@@ -465,11 +465,29 @@ class CalendarioTabState extends State<CalendarioTab> {
               });
             },
             onPageChanged: (focused) => _focusedDay = focused,
+            daysOfWeekHeight: 24,
+            daysOfWeekStyle: DaysOfWeekStyle(
+              weekdayStyle: Theme.of(context).textTheme.labelMedium!,
+              weekendStyle: Theme.of(
+                context,
+              ).textTheme.labelMedium!.copyWith(color: attendingColor),
+            ),
             calendarStyle: CalendarStyle(
+              outsideTextStyle: Theme.of(context).textTheme.bodySmall!.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               // The day number's own circle (defaultBuilder, below) already
               // encodes the categories - table_calendar's own small event
               // dots would just duplicate that under the number.
               markersMaxCount: 0,
+              selectedTextStyle: TextStyle(
+                color: Theme.of(context).colorScheme.onPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+              todayTextStyle: TextStyle(
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
               selectedDecoration: BoxDecoration(
                 color: attendingColor,
                 shape: BoxShape.circle,
@@ -497,7 +515,8 @@ class CalendarioTabState extends State<CalendarioTab> {
                 );
               },
             ),
-            headerStyle: const HeaderStyle(
+            headerStyle: HeaderStyle(
+              titleTextStyle: Theme.of(context).textTheme.titleMedium!,
               formatButtonVisible: false,
               titleCentered: true,
             ),

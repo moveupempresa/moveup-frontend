@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../config/api_config.dart';
@@ -1840,14 +1841,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(
         title: Text(_isEditing ? 'Editar evento' : 'Crear evento'),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _buildStepDots(),
             const SizedBox(height: 8),
             Expanded(
@@ -1879,12 +1880,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(
         _stepCount,
-        (i) => Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          width: 8,
-          height: 8,
+        (i) => AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          width: i == _currentStep ? 32 : 12,
+          height: 6,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(6),
             color: _currentStep == i
                 ? colorScheme.primary
                 : colorScheme.outlineVariant,
@@ -3173,7 +3177,7 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
   }
 
   Widget _buildConfig() {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Horario recurrente')),
       body: SafeArea(
         child: ListView(
@@ -3265,7 +3269,7 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
 
   Widget _buildPreview() {
     final sessions = _preview!;
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(
         title: const Text('Vista previa'),
         leading: IconButton(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/atryum_controls.dart';
 
 import '../../models/app_notification.dart';
 import '../../services/app_version_service.dart';
@@ -154,24 +155,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     return DefaultTabController(
       length: 4,
-      child: Scaffold(
+      child: AtryumScaffold(
         appBar: AppBar(
           title: const Text('Notificaciones'),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
+          bottom: AtryumTabStrip(
             tabs: [
-              Tab(
-                child: _tabLabel('Mis Eventos', _unreadCount(_myEventsTypes)),
-              ),
-              Tab(
-                child: _tabLabel(
-                  'Mis Reservas',
-                  _unreadCount(_myReservationsTypes),
-                ),
-              ),
-              Tab(child: _tabLabel('Descubrimiento', discoveryUnread)),
-              Tab(child: _tabLabel('Cuenta', accountUnread)),
+              _tabLabel('Eventos', _unreadCount(_myEventsTypes)),
+              _tabLabel('Reservas', _unreadCount(_myReservationsTypes)),
+              _tabLabel('Descubrir', discoveryUnread),
+              _tabLabel('Cuenta', accountUnread),
             ],
           ),
         ),
@@ -190,7 +182,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget _tabLabel(String text, int count) {
     return Badge(
       isLabelVisible: count > 0,
-      label: Text('$count'),
+      label: Text(count > 99 ? '99+' : '$count'),
+      offset: const Offset(0, -6),
       child: Text(text),
     );
   }
@@ -207,15 +200,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       length: 2,
       child: Column(
         children: [
-          TabBar(
+          AtryumTabStrip(
             tabs: [
-              Tab(
-                child: _tabLabel(
-                  'Eventos guardados',
-                  _unreadCount(_savedEventTypes),
-                ),
-              ),
-              Tab(child: _tabLabel('Favoritos', _unreadCount(_favoritesTypes))),
+              _tabLabel('Eventos guardados', _unreadCount(_savedEventTypes)),
+              _tabLabel('Favoritos', _unreadCount(_favoritesTypes)),
             ],
           ),
           Expanded(

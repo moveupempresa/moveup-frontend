@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/atryum_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/user.dart';
@@ -252,72 +253,80 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Cuenta')),
       body: ListView(
         children: [
           _sectionHeader('Información de cuenta'),
-          ListTile(
-            leading: _isChangingUsername
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.person_outline),
-            title: const Text('Cambiar nombre de usuario'),
-            subtitle: Text(_user.username),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _isChangingUsername ? null : _changeUsername,
+          AtryumGroup(
+            children: [
+              ListTile(
+                leading: _isChangingUsername
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.person_outline),
+                title: const Text('Cambiar nombre de usuario'),
+                subtitle: Text(_user.username),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _isChangingUsername ? null : _changeUsername,
+              ),
+              ListTile(
+                leading: const Icon(Icons.email_outlined),
+                title: const Text('Cambiar correo electrónico'),
+                subtitle: Text(_user.email),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _changeEmail,
+              ),
+              ListTile(
+                leading: _isChangingPhone
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.phone_outlined),
+                title: const Text('Teléfono'),
+                subtitle: Text(_user.phone ?? 'Añadir número'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _isChangingPhone ? null : _changePhone,
+              ),
+              ListTile(
+                leading: const Icon(Icons.nightlife_outlined),
+                title: const Text('Estilos favoritos'),
+                subtitle: Text(
+                  _user.favoriteStyles.isEmpty
+                      ? 'Elige tus estilos de baile'
+                      : _user.favoriteStyles.join(', '),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _editFavoriteStyles,
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.email_outlined),
-            title: const Text('Cambiar correo electrónico'),
-            subtitle: Text(_user.email),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _changeEmail,
-          ),
-          ListTile(
-            leading: _isChangingPhone
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.phone_outlined),
-            title: const Text('Teléfono'),
-            subtitle: Text(_user.phone ?? 'Añadir número'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _isChangingPhone ? null : _changePhone,
-          ),
-          ListTile(
-            leading: const Icon(Icons.nightlife_outlined),
-            title: const Text('Estilos favoritos'),
-            subtitle: Text(
-              _user.favoriteStyles.isEmpty
-                  ? 'Elige tus estilos de baile'
-                  : _user.favoriteStyles.join(', '),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _editFavoriteStyles,
-          ),
-          const Divider(height: 32),
+          const SizedBox(height: 10),
           _sectionHeader('Notificaciones'),
-          SwitchListTile(
-            secondary: const Icon(Icons.notifications_outlined),
-            title: const Text('Notificaciones push'),
-            subtitle: const Text('Recibe alertas en tu dispositivo'),
-            value: _pushNotifications,
-            onChanged: _togglePushNotifications,
+          AtryumGroup(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_outlined),
+                title: const Text('Notificaciones push'),
+                subtitle: const Text('Recibe alertas en tu dispositivo'),
+                value: _pushNotifications,
+                onChanged: _togglePushNotifications,
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.alarm_outlined),
+                title: const Text('Recordatorios automáticos'),
+                subtitle: const Text('Aviso antes de tus clases y eventos'),
+                value: _user.remindersEnabled,
+                onChanged: _toggleAutomaticReminders,
+              ),
+            ],
           ),
-          SwitchListTile(
-            secondary: const Icon(Icons.alarm_outlined),
-            title: const Text('Recordatorios automáticos'),
-            subtitle: const Text('Aviso antes de tus clases y eventos'),
-            value: _user.remindersEnabled,
-            onChanged: _toggleAutomaticReminders,
-          ),
-          const Divider(height: 32),
+          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: OutlinedButton(

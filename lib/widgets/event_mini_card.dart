@@ -1,95 +1,144 @@
 import 'package:flutter/material.dart';
+import 'atryum_controls.dart';
 
 import '../config/api_config.dart';
+import '../constants/atryum_style.dart';
 import '../models/event.dart';
 import 'finished_badge.dart';
 
-/// Compact poster-style event card for horizontally-scrolling category rows.
 class EventMiniCard extends StatelessWidget {
   final Event event;
   final VoidCallback onTap;
+  final bool wide;
 
-  const EventMiniCard({super.key, required this.event, required this.onTap});
+  const EventMiniCard({
+    super.key,
+    required this.event,
+    required this.onTap,
+    this.wide = false,
+  });
+
+  static double height(BuildContext context) =>
+      115 + MediaQuery.textScalerOf(context).scale(86);
 
   @override
   Widget build(BuildContext context) {
-    // Finished events keep their cover in color but the text turns grey -
-    // see EventCard for the same treatment on the full-width list card.
-    final isPast = event.isPast;
-    final greyColor = Theme.of(context).colorScheme.outline;
+    final sessions = event.sessions;
+    final date = sessions != null && sessions.isNotEmpty
+        ? MaterialLocalizations.of(
+            context,
+          ).formatShortDate(sessions.first.startDatetime.toLocal())
+        : null;
+    final place = [
+      event.city,
+      event.country,
+    ].where((text) => text.isNotEmpty).join(', ');
+    final image = event.coverImageUrl;
+    final foreground = event.isPast ? AtryumStyle.silver : AtryumStyle.white;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final width = wide
+        ? (screenWidth -
+                  2 * AtryumStyle.inset -
+                  MediaQuery.paddingOf(context).horizontal)
+              .clamp(150.0, 490.0)
+        : (screenWidth * .405).clamp(150.0, 205.0);
     return SizedBox(
-      width: 150,
-      child: Card(
+      width: width,
+      child: Material(
+        color: AtryumStyle.graphite,
+        shape: RoundedRectangleBorder(
+          borderRadius: AtryumStyle.poster,
+          side: BorderSide(color: AtryumStyle(context).stroke),
+        ),
         clipBehavior: Clip.antiAlias,
-        margin: EdgeInsets.zero,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 10,
-                child: event.coverImageUrl != null
-                    ? Image.network(
-                        ApiConfig.mediaUrl(event.coverImageUrl!),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          child: const Icon(Icons.image_not_supported_outlined),
-                        ),
-                      )
-                    : Container(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.play_circle_outline,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (image != null)
+              Image.network(
+                ApiConfig.mediaUrl(image),
+                fit: BoxFit.cover,
+                cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                    .ceil(),
+                errorBuilder: (_, _, _) =>
+                    const AtryumCover(icon: Icons.image_not_supported_outlined),
+              )
+            else
+              AtryumCover(
+                icon: event.coverVideoUrl == null
+                    ? null
+                    : Icons.play_circle_outline,
               ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.title,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isPast ? greyColor : null,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (isPast) ...[
-                      const SizedBox(height: 4),
-                      const FinishedBadge(),
-                    ],
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        event.city,
-                        event.country,
-                      ].where((s) => s.isNotEmpty).join(', '),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: greyColor),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+            const DecoratedBox(
+              decoration: BoxDecoration(gradient: AtryumStyle.shade),
+            ),
+            if (event.isSaved)
+              const Positioned(
+                top: 10,
+                right: 10,
+                child: Icon(
+                  Icons.bookmark,
+                  semanticLabel: 'Guardado',
+                  color: AtryumStyle.white,
+                  shadows: [Shadow(blurRadius: 5)],
                 ),
               ),
-            ],
-          ),
+            Padding(
+              padding: const EdgeInsets.all(13),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event.title,
+                    style: AtryumStyle.display(
+                      wide ? 22 : 17,
+                      heavy: true,
+                      color: foreground,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (event.isPast) ...[
+                    const SizedBox(height: 4),
+                    const FinishedBadge(),
+                  ],
+                  if (date != null)
+                    _detail(Icons.calendar_today_outlined, date, foreground),
+                  if (place.isNotEmpty)
+                    _detail(Icons.place_outlined, place, foreground),
+                ],
+              ),
+            ),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(onTap: onTap),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _detail(IconData icon, String label, Color color) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

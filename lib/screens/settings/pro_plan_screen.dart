@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/atryum_controls.dart';
 
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
@@ -41,12 +42,16 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
   Future<void> _downgrade() async {
     setState(() => _isUpgrading = true);
     try {
-      final updatedUser = await UserService.downgradeToFree(token: widget.token);
+      final updatedUser = await UserService.downgradeToFree(
+        token: widget.token,
+      );
       if (!mounted) return;
       Navigator.of(context).pop(updatedUser);
     } on AuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _isUpgrading = false);
@@ -65,7 +70,9 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
       Navigator.of(context).pop(updatedUser);
     } on AuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _isUpgrading = false);
@@ -83,8 +90,9 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
             final nameValid = nameCtrl.text.trim().isNotEmpty;
-            final ibanValid =
-                RegExp(r'^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$').hasMatch(ibanCtrl.text.replaceAll(' ', '').toUpperCase());
+            final ibanValid = RegExp(
+              r'^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$',
+            ).hasMatch(ibanCtrl.text.replaceAll(' ', '').toUpperCase());
             final canConfirm = nameValid && ibanValid;
 
             return Padding(
@@ -98,18 +106,23 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Datos de facturación', style: Theme.of(ctx).textTheme.titleLarge),
+                  Text(
+                    'Datos de facturación',
+                    style: Theme.of(ctx).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     'Necesitamos tu cuenta bancaria para domiciliar el pago mensual del plan Pro.',
                     style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(ctx).colorScheme.outline,
-                        ),
+                      color: Theme.of(ctx).colorScheme.outline,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Nombre del titular'),
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre del titular',
+                    ),
                     textCapitalization: TextCapitalization.words,
                     onChanged: (_) => setSheetState(() {}),
                   ),
@@ -128,10 +141,15 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
                     onPressed: canConfirm && !_isUpgrading
                         ? () {
                             Navigator.pop(ctx);
-                            _upgrade(nameCtrl.text.trim(), ibanCtrl.text.trim());
+                            _upgrade(
+                              nameCtrl.text.trim(),
+                              ibanCtrl.text.trim(),
+                            );
                           }
                         : null,
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
                     child: const Text('Confirmar y actualizar a Pro'),
                   ),
                 ],
@@ -145,51 +163,55 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Plan Pro')),
       body: SafeArea(
-        child: Padding(
+        child: ListView(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(
-                Icons.workspace_premium,
-                size: 56,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Desbloquea todo con Pro',
-                style: Theme.of(context).textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              ...(_features.map(
-                (f) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Row(
-                    children: [
-                      Icon(f.$1, color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(width: 16),
-                      Text(f.$2, style: Theme.of(context).textTheme.bodyLarge),
-                    ],
-                  ),
+          children: [
+            Icon(
+              Icons.workspace_premium,
+              size: 56,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Desbloquea todo con Pro',
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            ...(_features.map(
+              (f) => Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    Icon(f.$1, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        f.$2,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
+                  ],
                 ),
-              )),
-              const Spacer(),
-              FilledButton(
-                onPressed: _isUpgrading ? null : _changePlan,
-                child: _isUpgrading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(_isPro ? 'Volver al plan gratuito' : 'Actualizar a Pro'),
               ),
-            ],
-          ),
+            )),
+            const SizedBox(height: 28),
+            FilledButton(
+              onPressed: _isUpgrading ? null : _changePlan,
+              child: _isUpgrading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      _isPro ? 'Volver al plan gratuito' : 'Actualizar a Pro',
+                    ),
+            ),
+          ],
         ),
       ),
     );

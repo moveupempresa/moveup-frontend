@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../models/profile.dart';
 import '../models/user.dart';
@@ -95,7 +96,7 @@ class _FavoriteStylesScreenState extends State<FavoriteStylesScreen> {
   @override
   Widget build(BuildContext context) {
     final isOnboarding = widget.onboarding != null;
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(
         title: const Text('Estilos favoritos'),
         automaticallyImplyLeading: !isOnboarding,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'atryum_controls.dart';
 
 import '../config/api_config.dart';
 import '../models/event.dart';
@@ -56,18 +57,13 @@ class EventCard extends StatelessWidget {
         ? Image.network(
             ApiConfig.mediaUrl(imageUrl),
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: const Icon(Icons.image_not_supported_outlined),
-            ),
+            errorBuilder: (_, __, ___) =>
+                const AtryumCover(icon: Icons.image_not_supported_outlined),
           )
-        : Container(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.play_circle_outline,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+        : AtryumCover(
+            icon: event.coverVideoUrl == null
+                ? null
+                : Icons.play_circle_outline,
           );
   }
 
@@ -130,11 +126,7 @@ class EventCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Icon(
-                        Icons.place_outlined,
-                        size: 13,
-                        color: greyColor,
-                      ),
+                      Icon(Icons.place_outlined, size: 13, color: greyColor),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../config/api_config.dart';
@@ -267,7 +268,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _close();
       },
-      child: Scaffold(
+      child: AtryumScaffold(
         appBar: AppBar(
           title: const Text('Editar perfil'),
           leading: IconButton(

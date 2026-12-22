@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/atryum_controls.dart';
 
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
@@ -15,7 +16,8 @@ class ConfirmEmailChangeScreen extends StatefulWidget {
   });
 
   @override
-  State<ConfirmEmailChangeScreen> createState() => _ConfirmEmailChangeScreenState();
+  State<ConfirmEmailChangeScreen> createState() =>
+      _ConfirmEmailChangeScreenState();
 }
 
 class _ConfirmEmailChangeScreenState extends State<ConfirmEmailChangeScreen> {
@@ -31,7 +33,8 @@ class _ConfirmEmailChangeScreenState extends State<ConfirmEmailChangeScreen> {
 
   String? _validateCode(String? value) {
     if (value == null || value.isEmpty) return 'El código es obligatorio';
-    if (!RegExp(r'^\d{6}$').hasMatch(value)) return 'El código debe tener 6 dígitos';
+    if (!RegExp(r'^\d{6}$').hasMatch(value))
+      return 'El código debe tener 6 dígitos';
     return null;
   }
 
@@ -48,7 +51,9 @@ class _ConfirmEmailChangeScreenState extends State<ConfirmEmailChangeScreen> {
       Navigator.of(context).pop(updatedUser);
     } on AuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -57,7 +62,7 @@ class _ConfirmEmailChangeScreenState extends State<ConfirmEmailChangeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AtryumScaffold(
       appBar: AppBar(title: const Text('Verificar nuevo correo')),
       body: SafeArea(
         child: Padding(
@@ -72,7 +77,9 @@ class _ConfirmEmailChangeScreenState extends State<ConfirmEmailChangeScreen> {
                 TextFormField(
                   controller: _codeController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Código de verificación'),
+                  decoration: const InputDecoration(
+                    labelText: 'Código de verificación',
+                  ),
                   validator: _validateCode,
                 ),
                 const SizedBox(height: 24),

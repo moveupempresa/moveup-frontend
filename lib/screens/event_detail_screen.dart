@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -88,10 +89,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   Widget _buildCoverCarousel(BuildContext context, Event event) {
     final slides = _coverSlides(context, event);
     if (slides.isEmpty) {
-      return Container(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Icon(Icons.image_not_supported_outlined, size: 48),
-      );
+      return const AtryumCover();
     }
     if (slides.length == 1) return slides.first;
     return Stack(
@@ -316,11 +314,21 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final packs = event.packs ?? [];
     final isOwner = event.ownerUserId == widget.currentUserId;
 
-    return Scaffold(
+    return AtryumScaffold(
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             expandedHeight: 240,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            leading: Center(
+              child: Material(
+                shape: const CircleBorder(),
+                color: Theme.of(
+                  context,
+                ).colorScheme.surface.withValues(alpha: .86),
+                child: const BackButton(),
+              ),
+            ),
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               background: _buildCoverCarousel(context, event),

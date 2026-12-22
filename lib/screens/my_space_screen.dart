@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_controls.dart';
 
 import '../models/cancelled_reservation.dart';
 import '../models/event.dart';
@@ -175,22 +176,21 @@ class MySpaceScreenState extends State<MySpaceScreen> {
     return DefaultTabController(
       length: 4,
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('Mi espacio'),
+          title: const AtryumTitle('Mi espacio'),
           actions: [
             NotificationBellButton(
               hasUnread: widget.hasUnreadNotifications,
               onTap: widget.onNotificationsTap,
             ),
           ],
-          bottom: const TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
+          bottom: const AtryumTabStrip(
             tabs: [
-              Tab(text: 'Mis Eventos'),
-              Tab(text: 'Mis reservas'),
-              Tab(text: 'Guardados'),
-              Tab(text: 'Calendario'),
+              Text('Eventos', semanticsLabel: 'Mis eventos'),
+              Text('Reservas', semanticsLabel: 'Mis reservas'),
+              Text('Guardados'),
+              Text('Calendario'),
             ],
           ),
         ),

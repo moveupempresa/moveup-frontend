@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../constants/atryum_style.dart';
 import '../models/event.dart';
 import '../models/explore_sections.dart';
 import '../models/popular_profile.dart';
 import '../services/auth_service.dart';
 import '../services/event_service.dart';
 import '../services/user_service.dart';
+import '../widgets/atryum_controls.dart';
 import '../widgets/event_card.dart';
 import '../widgets/event_mini_card.dart';
 import '../widgets/following_profile_card.dart';
@@ -17,7 +19,7 @@ import '../widgets/style_category_picker.dart';
 import 'event_detail_screen.dart';
 import 'public_profile_screen.dart';
 
-const _carouselKeys = ['city', 'style', 'price', 'date', 'eventType'];
+const _carouselKeys = ['city', 'style', 'date', 'eventType'];
 
 enum _DatePickMode { single, range }
 
@@ -51,16 +53,36 @@ class ExploreScreenState extends State<ExploreScreen> {
   String? _error;
 
   ExploreSections? _sections;
+  List<PopularProfile>? _favorites;
+  bool _favoritesFailed = false;
+  int _favoritesRequest = 0;
+
+  Future<void> _loadFavorites() async {
+    final request = ++_favoritesRequest;
+    try {
+      final profiles = await UserService.getMyFavorites(token: widget.token);
+      if (!mounted || request != _favoritesRequest) return;
+      setState(() {
+        _favorites = profiles;
+        _favoritesFailed = false;
+      });
+    } catch (_) {
+      if (mounted && request == _favoritesRequest) {
+        setState(() => _favoritesFailed = true);
+      }
+    }
+  }
+
   bool _loadingSections = false;
   String? _sectionsError;
 
   // Which filter's inline picker/input is expanded below the carousel
-  // ('eventType', 'city', 'style', 'price') - date opens the native date
+  // ('eventType', 'city', 'style') - date opens the native date
   // picker instead. None of them touch the search field, which is always a
   // plain title search.
   String? _expandedPicker;
   final _filterInputController = TextEditingController();
-  // Selection state for the 'style' picker only - unlike price, it's
+  // Selection state for the 'style' picker only - these are
   // chips (the same catalog event_form_screen uses), not free text.
   final _selectedStyles = <String>{};
 
@@ -74,7 +96,6 @@ class ExploreScreenState extends State<ExploreScreen> {
   String? _filterStyle;
   DateTime? _filterDateFrom;
   DateTime? _filterDateTo;
-  double? _filterMaxPrice;
   final _filterEventTypes = <EventType>{};
   // Event-type chips only apply the Set above (and reload) once this is
   // pressed - matches the style picker's "pick several, then Aplicar" flow.
@@ -84,7 +105,6 @@ class ExploreScreenState extends State<ExploreScreen> {
       _filterCities.isNotEmpty ||
       _filterStyle != null ||
       _filterDateFrom != null ||
-      _filterMaxPrice != null ||
       _filterEventTypes.isNotEmpty;
 
   bool get _isSearching => _hasFilterValues || _searchTitle != null;
@@ -166,6 +186,7 @@ class ExploreScreenState extends State<ExploreScreen> {
             )
             .toList();
       });
+      unawaited(_loadFavorites());
     } on AuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -191,8 +212,9 @@ class ExploreScreenState extends State<ExploreScreen> {
         dateTo: _filterDateTo?.add(
           const Duration(hours: 23, minutes: 59, seconds: 59),
         ),
-        maxPrice: _filterMaxPrice,
-        eventTypes: _filterEventTypes.isEmpty ? null : _filterEventTypes.toList(),
+        eventTypes: _filterEventTypes.isEmpty
+            ? null
+            : _filterEventTypes.toList(),
       );
       if (mounted) setState(() => _events = events);
     } catch (e) {
@@ -208,6 +230,7 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _loadSections() async {
+    unawaited(_loadFavorites());
     setState(() {
       _loadingSections = true;
       _sectionsError = null;
@@ -227,7 +250,6 @@ class ExploreScreenState extends State<ExploreScreen> {
   String _filterLabel(String key) => switch (key) {
     'city' => 'Ciudad',
     'style' => 'Estilo',
-    'price' => 'Precio',
     'date' => 'Fecha',
     'eventType' => 'Tipo de evento',
     _ => key,
@@ -237,14 +259,11 @@ class ExploreScreenState extends State<ExploreScreen> {
   String? _filterValue(String key) => switch (key) {
     'city' => _filterCities.isEmpty ? null : _filterCities.join(', '),
     'style' => _filterStyle,
-    'price' =>
-      _filterMaxPrice != null
-          ? '${_filterMaxPrice!.toStringAsFixed(0)} €'
-          : null,
     'date' => _dateFilterLabel(),
-    'eventType' => _filterEventTypes.isEmpty
-        ? null
-        : _filterEventTypes.map((t) => t.label).join(', '),
+    'eventType' =>
+      _filterEventTypes.isEmpty
+          ? null
+          : _filterEventTypes.map((t) => t.label).join(', '),
     _ => null,
   };
 
@@ -255,17 +274,6 @@ class ExploreScreenState extends State<ExploreScreen> {
     if (_filterDateTo == null) return 'Desde ${_formatDay(_filterDateFrom!)}';
     return '${_formatDay(_filterDateFrom!)} - ${_formatDay(_filterDateTo!)}';
   }
-
-  // Raw current value for a text filter, used to prefill its inline input.
-  String? _rawValueFor(String key) => switch (key) {
-    'price' => _filterMaxPrice?.toStringAsFixed(0),
-    _ => null,
-  };
-
-  String _hintFor(String key) => switch (key) {
-    'price' => 'Precio máximo (ej: 30)',
-    _ => '',
-  };
 
   // Mirrors the backend's own tokenizing of the style filter (eventController
   // splits on the same separators) so reopening the picker after applying a
@@ -291,7 +299,7 @@ class ExploreScreenState extends State<ExploreScreen> {
     _loadEvents();
   }
 
-  // City/style/price each expand an inline input below the carousel,
+  // City/style each expand an inline input below the carousel,
   // instead of repurposing the search field - typing the search first and
   // applying filters after is the whole point of keeping them separate.
   void _toggleTextFilterPicker(String key) {
@@ -314,25 +322,7 @@ class ExploreScreenState extends State<ExploreScreen> {
         _filterInputController.clear();
         return;
       }
-      _filterInputController.text = _rawValueFor(key) ?? '';
-      _filterInputController.selection = TextSelection.collapsed(
-        offset: _filterInputController.text.length,
-      );
     });
-  }
-
-  void _applyTextFilter(String key) {
-    final value = _filterInputController.text.trim();
-    setState(() {
-      switch (key) {
-        case 'price':
-          _filterMaxPrice = value.isEmpty
-              ? null
-              : double.tryParse(value.replaceAll(',', '.'));
-      }
-      _expandedPicker = null;
-    });
-    _loadEvents();
   }
 
   void _addCityChip() {
@@ -366,7 +356,9 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   void _applyStyleFilter() {
     setState(() {
-      _filterStyle = _selectedStyles.isEmpty ? null : _selectedStyles.join(', ');
+      _filterStyle = _selectedStyles.isEmpty
+          ? null
+          : _selectedStyles.join(', ');
       _expandedPicker = null;
     });
     _loadEvents();
@@ -486,8 +478,6 @@ class ExploreScreenState extends State<ExploreScreen> {
         case 'date':
           _filterDateFrom = null;
           _filterDateTo = null;
-        case 'price':
-          _filterMaxPrice = null;
         case 'eventType':
           _filterEventTypes.clear();
           _selectedEventTypes.clear();
@@ -504,7 +494,6 @@ class ExploreScreenState extends State<ExploreScreen> {
       _selectedStyles.clear();
       _filterDateFrom = null;
       _filterDateTo = null;
-      _filterMaxPrice = null;
       _filterEventTypes.clear();
       _selectedEventTypes.clear();
       _expandedPicker = null;
@@ -514,139 +503,121 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Explorar'),
-        actions: [
-          NotificationBellButton(
-            hasUnread: widget.hasUnreadNotifications,
-            onTap: widget.onNotificationsTap,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: SegmentedButton<_ExploreMode>(
-              segments: const [
-                ButtonSegment(
-                  value: _ExploreMode.events,
-                  label: Text('Eventos'),
-                  icon: Icon(Icons.event_outlined),
+    final eventsMode = _mode == _ExploreMode.events;
+    return SafeArea(
+      bottom: false,
+      child: NestedScrollView(
+        headerSliverBuilder: (context, _) => [
+          SliverToBoxAdapter(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 48),
+                        child: AtryumLogo(),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: NotificationBellButton(
+                          hasUnread: widget.hasUnreadNotifications,
+                          onTap: widget.onNotificationsTap,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                ButtonSegment(
-                  value: _ExploreMode.users,
-                  label: Text('Usuarios'),
-                  icon: Icon(Icons.people_outline),
+                FractionallySizedBox(
+                  widthFactor: .81,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 350),
+                    child: AtryumTabs(
+                      items: const [
+                        (icon: Icons.event_outlined, label: 'Eventos'),
+                        (icon: Icons.people_outline, label: 'Usuarios'),
+                      ],
+                      selectedIndex: _mode.index,
+                      onSelected: (index) =>
+                          setState(() => _mode = _ExploreMode.values[index]),
+                    ),
+                  ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AtryumStyle.inset,
+                    12,
+                    AtryumStyle.inset,
+                    4,
+                  ),
+                  child: _buildSearch(eventsMode),
+                ),
+                if (eventsMode) ...[
+                  _buildFilterCarousel(context),
+                  if (_expandedPicker == 'eventType')
+                    _buildEventTypeChips(context),
+                  if (_expandedPicker == 'city')
+                    _buildCityFilterPicker(context),
+                  if (_expandedPicker == 'style')
+                    _buildStyleFilterPicker(context),
+                  if (_hasFilterValues) _buildActiveFilterChips(context),
+                ],
               ],
-              selected: {_mode},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) =>
-                  setState(() => _mode = selection.first),
             ),
           ),
-          Expanded(
-            child: _mode == _ExploreMode.events
-                ? _buildEventsMode(context)
-                : _buildUsersMode(context),
-          ),
         ],
+        body: eventsMode
+            ? RefreshIndicator(
+                onRefresh: _isSearching ? _loadEvents : _loadSections,
+                child: _isSearching
+                    ? _buildBody(context)
+                    : _buildSections(context),
+              )
+            : _buildUserSearchBody(context),
       ),
     );
   }
 
-  Widget _buildEventsMode(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: 'Buscar eventos por nombre',
-              prefixIcon: IconButton(
+  Widget _buildSearch(bool eventsMode) {
+    final controller = eventsMode ? _searchController : _userSearchController;
+    return TextField(
+      key: ValueKey(_mode),
+      controller: controller,
+      decoration: InputDecoration(
+        hintText: eventsMode ? 'Buscar eventos por nombre' : 'Buscar usuarios',
+        hintMaxLines: 1,
+        prefixIcon: eventsMode
+            ? IconButton(
                 icon: const Icon(Icons.search),
                 tooltip: 'Buscar',
-                onPressed: () => _submitSearch(_searchController.text),
-              ),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: _clearTitleSearch,
-                    )
-                  : null,
-              isDense: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.search,
-            onChanged: (_) => setState(() {}),
-            onSubmitted: _submitSearch,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: _buildFilterCarousel(context),
-        ),
-        if (_expandedPicker == 'eventType') _buildEventTypeChips(context),
-        if (_expandedPicker == 'city' ||
-            _expandedPicker == 'style' ||
-            _expandedPicker == 'price')
-          _buildTextFilterInput(context, _expandedPicker!),
-        if (_hasFilterValues) _buildActiveFilterChips(context),
-        const SizedBox(height: 12),
-        Expanded(
-          child: _isSearching
-              ? RefreshIndicator(
-                  onRefresh: _loadEvents,
-                  child: _buildBody(context),
-                )
-              : RefreshIndicator(
-                  onRefresh: _loadSections,
-                  child: _buildSections(context),
-                ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUsersMode(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: TextField(
-            controller: _userSearchController,
-            decoration: InputDecoration(
-              hintText: 'Buscar usuarios',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _userSearchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _userSearchController.clear();
+                onPressed: () => _submitSearch(controller.text),
+              )
+            : const Icon(Icons.search),
+        suffixIcon: controller.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Borrar búsqueda',
+                icon: const Icon(Icons.close),
+                onPressed: eventsMode
+                    ? _clearTitleSearch
+                    : () {
+                        controller.clear();
                         _onUserSearchChanged('');
                       },
-                    )
-                  : null,
-              isDense: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
               ),
-            ),
-            onChanged: (value) {
-              setState(() {});
-              _onUserSearchChanged(value);
-            },
-          ),
-        ),
-        const SizedBox(height: 12),
-        Expanded(child: _buildUserSearchBody(context)),
-      ],
+        isDense: true,
+      ),
+      textCapitalization: eventsMode
+          ? TextCapitalization.words
+          : TextCapitalization.none,
+      textInputAction: TextInputAction.search,
+      onChanged: (value) {
+        setState(() {});
+        if (!eventsMode) _onUserSearchChanged(value);
+      },
+      onSubmitted: eventsMode ? _submitSearch : null,
     );
   }
 
@@ -726,7 +697,12 @@ class ExploreScreenState extends State<ExploreScreen> {
     return RefreshIndicator(
       onRefresh: () => _searchUsers(query),
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          12,
+          18,
+          MediaQuery.paddingOf(context).bottom + 16,
+        ),
         itemCount: results.length,
         itemBuilder: (context, index) {
           final profile = results[index];
@@ -749,24 +725,67 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _buildFilterCarousel(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _carouselKeys.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final key = _carouselKeys[index];
-          final hasValue = _filterValue(key) != null;
-          final selected = _expandedPicker == key || hasValue;
-          return ChoiceChip(
-            label: Text(_filterLabel(key)),
-            selected: selected,
-            showCheckmark: false,
-            avatar: hasValue ? const Icon(Icons.check, size: 16) : null,
-            onSelected: (_) => _onFilterChipTapped(key),
-          );
-        },
+    final style = AtryumStyle(context);
+    final compact = MediaQuery.sizeOf(context).width < 370;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AtryumStyle.inset),
+      child: Row(
+        children: [
+          for (final key in _carouselKeys) ...[
+            if (key != _carouselKeys.first)
+              SizedBox(width: compact ? 3 : AtryumStyle.gap),
+            Builder(
+              builder: (context) {
+                final applied = _filterValue(key) != null;
+                final selected = _expandedPicker == key || applied;
+                final color = selected ? AtryumStyle.white : style.ink;
+                return Semantics(
+                  selected: selected,
+                  button: true,
+                  child: InkWell(
+                    borderRadius: AtryumStyle.capsule,
+                    onTap: () => _onFilterChipTapped(key),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 34),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 4 : 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected ? AtryumStyle.blue : style.matte,
+                          border: Border.all(
+                            color: selected ? AtryumStyle.rim : style.stroke,
+                          ),
+                          borderRadius: AtryumStyle.capsule,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              _filterLabel(key),
+                              style: AtryumStyle.display(
+                                compact ? 11.5 : 13,
+                                color: color,
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            Icon(
+                              applied ? Icons.check : Icons.keyboard_arrow_down,
+                              size: compact ? 13 : 15,
+                              color: color,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -797,44 +816,6 @@ class ExploreScreenState extends State<ExploreScreen> {
               onPressed: _applyEventTypeFilter,
               child: const Text('Aplicar'),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTextFilterInput(BuildContext context, String key) {
-    if (key == 'style') return _buildStyleFilterPicker(context);
-    if (key == 'city') return _buildCityFilterPicker(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _filterInputController,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: _hintFor(key),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              textCapitalization: key == 'price'
-                  ? TextCapitalization.none
-                  : TextCapitalization.words,
-              keyboardType: key == 'price'
-                  ? const TextInputType.numberWithOptions(decimal: true)
-                  : TextInputType.text,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _applyTextFilter(key),
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
-            onPressed: () => _applyTextFilter(key),
-            child: const Text('Aplicar'),
           ),
         ],
       ),
@@ -949,14 +930,6 @@ class ExploreScreenState extends State<ExploreScreen> {
     if (_filterDateFrom != null) {
       chips.add(_summaryChip(_dateFilterLabel()!, () => _clearFilter('date')));
     }
-    if (_filterMaxPrice != null) {
-      chips.add(
-        _summaryChip(
-          'Hasta ${_filterMaxPrice!.toStringAsFixed(0)} €',
-          () => _clearFilter('price'),
-        ),
-      );
-    }
     if (_filterEventTypes.isNotEmpty) {
       chips.add(
         _summaryChip(
@@ -1014,13 +987,16 @@ class ExploreScreenState extends State<ExploreScreen> {
     if (sections == null) return const SizedBox.shrink();
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: EdgeInsets.only(
+        top: 12,
+        bottom: MediaQuery.paddingOf(context).bottom + 16,
+      ),
       children: [
         _buildEventSection(
           'Para ti',
           sections.forYou,
           emptyMessage:
-              'Guarda o resérvate a eventos para recibir recomendaciones',
+              'Guarda o reserva eventos para recibir recomendaciones.',
         ),
         _buildEventSection(
           'Cerca de ti',
@@ -1035,11 +1011,6 @@ class ExploreScreenState extends State<ExploreScreen> {
           emptyMessage: 'Nada nuevo por ahora',
         ),
         _buildEventSection(
-          'Eventos populares',
-          sections.popular,
-          emptyMessage: 'Todavía no hay eventos populares',
-        ),
-        _buildEventSection(
           'Castings y audiciones',
           sections.castings,
           emptyMessage: 'Todavía no hay castings ni audiciones publicados',
@@ -1049,18 +1020,35 @@ class ExploreScreenState extends State<ExploreScreen> {
           sections.popularProfiles,
           emptyMessage: 'Todavía no hay perfiles populares',
         ),
+        if (_favoritesFailed)
+          TextButton(
+            onPressed: _loadFavorites,
+            child: const Text('Volver a cargar tus favoritos'),
+          )
+        else if (_favorites != null)
+          _buildProfileSection(
+            'Tus favoritos',
+            _favorites!,
+            emptyMessage:
+                'Aquí aparecerán los perfiles que marques como favoritos.',
+          )
+        else
+          const Center(child: CircularProgressIndicator()),
       ],
     );
   }
 
   Widget _buildSectionEmptyMessage(String message) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AtryumStyle.inset,
+        vertical: 8,
+      ),
       child: Text(
         message,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.outline,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: AtryumStyle(context).secondary),
       ),
     );
   }
@@ -1076,24 +1064,38 @@ class ExploreScreenState extends State<ExploreScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            padding: const EdgeInsets.symmetric(horizontal: AtryumStyle.inset),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: AtryumStyle.display(
+                  26,
+                  heavy: true,
+                  color: AtryumStyle(context).ink,
+                  spacing: -1.05,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 8),
           if (events.isEmpty)
             _buildSectionEmptyMessage(emptyMessage)
           else
             SizedBox(
-              height: 190,
+              height: EventMiniCard.height(context),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AtryumStyle.inset,
+                ),
                 itemCount: events.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
                   final event = events[index];
                   return EventMiniCard(
                     event: event,
+                    wide: events.length == 1,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => EventDetailScreen(
@@ -1123,18 +1125,31 @@ class ExploreScreenState extends State<ExploreScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            padding: const EdgeInsets.symmetric(horizontal: AtryumStyle.inset),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: AtryumStyle.display(
+                  26,
+                  heavy: true,
+                  color: AtryumStyle(context).ink,
+                  spacing: -1.05,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 8),
           if (profiles.isEmpty)
             _buildSectionEmptyMessage(emptyMessage)
           else
             SizedBox(
-              height: 130,
+              height: 103 + MediaQuery.textScalerOf(context).scale(40),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AtryumStyle.inset,
+                ),
                 itemCount: profiles.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 4),
                 itemBuilder: (context, index) {
@@ -1210,7 +1225,12 @@ class ExploreScreenState extends State<ExploreScreen> {
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.fromLTRB(
+        18,
+        12,
+        18,
+        MediaQuery.paddingOf(context).bottom + 16,
+      ),
       itemCount: _events!.length,
       itemBuilder: (context, index) {
         final event = _events![index];
