@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -28,19 +29,7 @@ class AtryumBackdrop extends StatelessWidget {
       color: dark ? null : base.withValues(alpha: .28),
       colorBlendMode: BlendMode.srcOver,
     );
-    // Keep the darkest grains in the light artwork behind the existing blue
-    // links at a readable luminance as content scrolls across the symbol.
-    final artwork = dark
-        ? image
-        : ClipRect(
-            child: ColorFiltered(
-              colorFilter: const ColorFilter.mode(
-                Color(0xffdddddc),
-                BlendMode.lighten,
-              ),
-              child: image,
-            ),
-          );
+    final artwork = dark ? image : _emphasizeLightSymbol(image);
 
     return RepaintBoundary(
       child: ColoredBox(
@@ -66,6 +55,34 @@ class AtryumBackdrop extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _emphasizeLightSymbol(Widget image) {
+    // Keep the existing grain. The second layer shades only the broad tones
+    // of the symbol by blurring a mask derived from the same artwork.
+    final shade = ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: 1.6, sigmaY: 1.6),
+      child: ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          0, 0, 0, 0, 0, // Red
+          0, 0, 0, 0, 0, // Green
+          0, 0, 0, 0, 0, // Blue
+          0, -.40, 0, 0, 98, // Opacity follows .40 × (245 − green).
+        ]),
+        child: image,
+      ),
+    );
+
+    // Retain the existing contrast floor for blue text over the background.
+    return ClipRect(
+      child: ColorFiltered(
+        colorFilter: const ColorFilter.mode(
+          Color(0xffdddddc),
+          BlendMode.lighten,
+        ),
+        child: Stack(fit: StackFit.expand, children: [image, shade]),
       ),
     );
   }
