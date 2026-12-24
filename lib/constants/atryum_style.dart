@@ -14,9 +14,9 @@ class AtryumStyle {
   static const capsule = BorderRadius.all(Radius.circular(64));
   static const poster = BorderRadius.all(Radius.circular(18));
   static const shadow = BoxShadow(
-    color: Color(0x44000000),
-    blurRadius: 16,
-    offset: Offset(0, 6),
+    color: Color(0x28000000),
+    blurRadius: 12,
+    offset: Offset(0, 3),
   );
   static const selection = LinearGradient(
     begin: Alignment(-.08, -1),
@@ -57,18 +57,6 @@ class AtryumStyle {
   Color get secondary => dark ? const Color(0xffd5d5d5) : graphite;
   Color get matte => dark ? const Color(0x96343434) : const Color(0x99ffffff);
   Color get glass => dark ? const Color(0xc2252525) : const Color(0xcdf1f1f1);
-  LinearGradient get glassGradient => LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [
-      Color.lerp(glass, white, dark ? .28 : .95)!,
-      Color.lerp(glass, white, dark ? .07 : .46)!,
-      glass,
-      Color.lerp(glass, graphite, .08)!,
-      Color.lerp(glass, white, dark ? .19 : .82)!,
-    ],
-    stops: const [0, .095, .52, .9, 1],
-  );
   Color get stroke => dark ? const Color(0x88f1f1f1) : const Color(0x81343434);
   Color get surface => dark ? const Color(0xff101010) : platinum;
   String get texture =>

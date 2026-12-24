@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'atryum_glass.dart';
+
 class SignupActionButton extends StatelessWidget {
   final bool isFull;
   final bool isSignedUp;
@@ -50,14 +52,20 @@ class SignupActionButton extends StatelessWidget {
             onPressed: onPressed,
             icon: Icon(icon, size: 18),
             label: Text(label),
-            style: FilledButton.styleFrom(
-              backgroundColor: color,
-              foregroundColor:
-                  ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-                  ? Colors.white
-                  : Colors.black,
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            style: AtryumGlass(context).primaryAction(
+              FilledButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor:
+                    ThemeData.estimateBrightnessForColor(color) ==
+                        Brightness.dark
+                    ? Colors.white
+                    : Colors.black,
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+              ),
             ),
           )
         : FilledButton.tonalIcon(

@@ -10,6 +10,7 @@ import '../services/auth_service.dart';
 import '../services/event_service.dart';
 import '../services/user_service.dart';
 import '../widgets/atryum_controls.dart';
+import '../widgets/atryum_glass.dart';
 import '../widgets/event_card.dart';
 import '../widgets/event_mini_card.dart';
 import '../widgets/following_profile_card.dart';
@@ -556,13 +557,16 @@ class ExploreScreenState extends State<ExploreScreen> {
                 ),
                 if (eventsMode) ...[
                   _buildFilterCarousel(context),
-                  if (_expandedPicker == 'eventType')
-                    _buildEventTypeChips(context),
-                  if (_expandedPicker == 'city')
-                    _buildCityFilterPicker(context),
-                  if (_expandedPicker == 'style')
-                    _buildStyleFilterPicker(context),
-                  if (_hasFilterValues) _buildActiveFilterChips(context),
+                  for (final filter in [
+                    if (_expandedPicker == 'eventType')
+                      _buildEventTypeChips(context),
+                    if (_expandedPicker == 'city')
+                      _buildCityFilterPicker(context),
+                    if (_expandedPicker == 'style')
+                      _buildStyleFilterPicker(context),
+                    if (_hasFilterValues) _buildActiveFilterChips(context),
+                  ])
+                    AtryumGlass(context).filters(filter),
                 ],
               ],
             ),
@@ -725,7 +729,7 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _buildFilterCarousel(BuildContext context) {
-    final style = AtryumStyle(context);
+    final glass = AtryumGlass(context);
     final compact = MediaQuery.sizeOf(context).width < 370;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -739,7 +743,7 @@ class ExploreScreenState extends State<ExploreScreen> {
               builder: (context) {
                 final applied = _filterValue(key) != null;
                 final selected = _expandedPicker == key || applied;
-                final color = selected ? AtryumStyle.white : style.ink;
+                final color = selected ? AtryumStyle.white : glass.style.ink;
                 return Semantics(
                   selected: selected,
                   button: true,
@@ -754,13 +758,7 @@ class ExploreScreenState extends State<ExploreScreen> {
                           horizontal: compact ? 4 : 8,
                           vertical: 6,
                         ),
-                        decoration: BoxDecoration(
-                          color: selected ? AtryumStyle.blue : style.matte,
-                          border: Border.all(
-                            color: selected ? AtryumStyle.rim : style.stroke,
-                          ),
-                          borderRadius: AtryumStyle.capsule,
-                        ),
+                        decoration: glass.surface(selected: selected),
                         child: Row(
                           children: [
                             Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../models/event.dart';
+import 'atryum_glass.dart';
 import 'day_circle.dart';
 import 'event_card.dart';
 
@@ -115,19 +116,26 @@ class _ProfileEventsSectionState extends State<ProfileEventsSection> {
             Text('Eventos', style: Theme.of(context).textTheme.titleMedium),
             const Spacer(),
             if (showToggle)
-              ToggleButtons(
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 32),
-                isSelected: [
-                  _viewMode == _ViewMode.list,
-                  _viewMode == _ViewMode.calendar,
-                ],
-                onPressed: (index) => setState(() {
-                  _viewMode = index == 0 ? _ViewMode.list : _ViewMode.calendar;
-                }),
-                children: const [
-                  Icon(Icons.view_list_outlined, size: 18),
-                  Icon(Icons.calendar_month_outlined, size: 18),
-                ],
+              AtryumGlass(context).segments(
+                ToggleButtons(
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 32,
+                  ),
+                  isSelected: [
+                    _viewMode == _ViewMode.list,
+                    _viewMode == _ViewMode.calendar,
+                  ],
+                  onPressed: (index) => setState(() {
+                    _viewMode = index == 0
+                        ? _ViewMode.list
+                        : _ViewMode.calendar;
+                  }),
+                  children: const [
+                    Icon(Icons.view_list_outlined, size: 18),
+                    Icon(Icons.calendar_month_outlined, size: 18),
+                  ],
+                ),
               ),
           ],
         ),
@@ -199,21 +207,23 @@ class _ProfileEventsSectionState extends State<ProfileEventsSection> {
 
     return Column(
       children: [
-        SegmentedButton<_EventsMode>(
-          segments: [
-            ButtonSegment(
-              value: _EventsMode.current,
-              label: Text('En curso (${current.length})'),
-            ),
-            ButtonSegment(
-              value: _EventsMode.finished,
-              label: Text('Finalizados (${finished.length})'),
-            ),
-          ],
-          selected: {_eventsMode},
-          showSelectedIcon: false,
-          onSelectionChanged: (selection) =>
-              setState(() => _eventsMode = selection.first),
+        AtryumGlass(context).segments(
+          SegmentedButton<_EventsMode>(
+            segments: [
+              ButtonSegment(
+                value: _EventsMode.current,
+                label: Text('En curso (${current.length})'),
+              ),
+              ButtonSegment(
+                value: _EventsMode.finished,
+                label: Text('Finalizados (${finished.length})'),
+              ),
+            ],
+            selected: {_eventsMode},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) =>
+                setState(() => _eventsMode = selection.first),
+          ),
         ),
         const SizedBox(height: 12),
         if (shown.isEmpty)

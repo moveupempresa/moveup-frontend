@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../constants/atryum_style.dart';
+import 'atryum_glass.dart';
 
 class AtryumBackdrop extends StatelessWidget {
   const AtryumBackdrop({super.key});
@@ -80,16 +81,13 @@ class AtryumTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AtryumStyle(context);
+    final glass = AtryumGlass(context);
     final reduceEffects =
-        MediaQuery.highContrastOf(context) ||
-        MediaQuery.disableAnimationsOf(context);
+        glass.highContrast || MediaQuery.disableAnimationsOf(context);
     final tabs = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: AtryumStyle.capsule,
-        border: Border.all(color: style.stroke, width: floating ? 1.2 : .9),
-        color: reduceEffects ? style.surface : style.matte,
-        gradient: floating && !reduceEffects ? style.glassGradient : null,
+      decoration: glass.surface(
+        borderWidth: floating ? 1.2 : .9,
+        floatingBase: floating,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -99,7 +97,7 @@ class AtryumTabs extends StatelessWidget {
         child: Row(
           children: [
             for (int i = 0; i < items.length; i++)
-              Expanded(child: _tab(context, i, style)),
+              Expanded(child: _tab(context, i, glass)),
           ],
         ),
       ),
@@ -122,10 +120,10 @@ class AtryumTabs extends StatelessWidget {
     );
   }
 
-  Widget _tab(BuildContext context, int index, AtryumStyle style) {
+  Widget _tab(BuildContext context, int index, AtryumGlass glass) {
     final selected = index == selectedIndex;
     final item = items[index];
-    final color = selected ? AtryumStyle.white : style.ink;
+    final color = selected ? AtryumStyle.white : glass.style.ink;
     final label = Text(
       item.label,
       style: AtryumStyle.display(floating ? 12 : 15, color: color),
@@ -151,16 +149,7 @@ class AtryumTabs extends StatelessWidget {
                 vertical: floating ? 5 : 7,
                 horizontal: 5,
               ),
-              decoration: BoxDecoration(
-                borderRadius: AtryumStyle.capsule,
-                gradient: selected ? AtryumStyle.selection : null,
-                border: Border.all(
-                  color: selected ? AtryumStyle.rim : Colors.transparent,
-                ),
-                boxShadow: selected && floating
-                    ? const [AtryumStyle.shadow]
-                    : null,
-              ),
+              decoration: glass.surface(selected: selected, floating: floating),
               child: Center(
                 heightFactor: 1,
                 child: floating
@@ -366,25 +355,34 @@ class AtryumCover extends StatelessWidget {
 /// Retains the surrounding DefaultTabController, including page swipes.
 class AtryumTabStrip extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> tabs;
-  const AtryumTabStrip({super.key, required this.tabs});
+  final bool liquidGlass;
+  const AtryumTabStrip({
+    super.key,
+    required this.tabs,
+    this.liquidGlass = false,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(56);
 
   @override
   Widget build(BuildContext context) {
-    final style = AtryumStyle(context);
+    final glass = AtryumGlass(context);
+    final style = glass.style;
     final label = AtryumStyle.display(tabs.length > 2 ? 13 : 14, spacing: -.25);
     return Container(
       height: preferredSize.height - 8,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        borderRadius: AtryumStyle.capsule,
-        color: style.matte,
-        border: Border.all(color: style.stroke),
-      ),
+      decoration: liquidGlass
+          ? glass.surface()
+          : BoxDecoration(
+              borderRadius: AtryumStyle.capsule,
+              color: style.matte,
+              border: Border.all(color: style.stroke),
+            ),
       child: TabBar(
+        indicator: liquidGlass ? glass.surface(selected: true) : null,
         labelPadding: const EdgeInsets.symmetric(horizontal: 3),
         labelStyle: label,
         unselectedLabelStyle: label,

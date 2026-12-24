@@ -179,7 +179,10 @@ class ProfileScreenState extends State<ProfileScreen> {
             SliverPersistentHeader(
               pinned: true,
               delegate: SliverTabBarDelegate(
-                const AtryumTabStrip(tabs: [Text('Galería'), Text('Eventos')]),
+                const AtryumTabStrip(
+                  liquidGlass: true,
+                  tabs: [Text('Galería'), Text('Eventos')],
+                ),
               ),
             ),
           ],

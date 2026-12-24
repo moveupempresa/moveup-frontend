@@ -186,6 +186,7 @@ class MySpaceScreenState extends State<MySpaceScreen> {
             ),
           ],
           bottom: const AtryumTabStrip(
+            liquidGlass: true,
             tabs: [
               Text('Eventos', semanticsLabel: 'Mis eventos'),
               Text('Reservas', semanticsLabel: 'Mis reservas'),

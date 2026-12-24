@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import 'atryum_glass.dart';
 import 'day_circle.dart';
 
 enum _SessionsViewMode { list, calendar }
@@ -96,21 +97,26 @@ class SessionsSectionState<T> extends State<SessionsSection<T>> {
             ),
             const Spacer(),
             if (items.isNotEmpty)
-              ToggleButtons(
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 28),
-                isSelected: [
-                  _viewMode == _SessionsViewMode.list,
-                  _viewMode == _SessionsViewMode.calendar,
-                ],
-                onPressed: (index) => setState(() {
-                  _viewMode = index == 0
-                      ? _SessionsViewMode.list
-                      : _SessionsViewMode.calendar;
-                }),
-                children: const [
-                  Icon(Icons.view_list_outlined, size: 16),
-                  Icon(Icons.calendar_month_outlined, size: 16),
-                ],
+              AtryumGlass(context).segments(
+                ToggleButtons(
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 28,
+                  ),
+                  isSelected: [
+                    _viewMode == _SessionsViewMode.list,
+                    _viewMode == _SessionsViewMode.calendar,
+                  ],
+                  onPressed: (index) => setState(() {
+                    _viewMode = index == 0
+                        ? _SessionsViewMode.list
+                        : _SessionsViewMode.calendar;
+                  }),
+                  children: const [
+                    Icon(Icons.view_list_outlined, size: 16),
+                    Icon(Icons.calendar_month_outlined, size: 16),
+                  ],
+                ),
               ),
           ],
         ),
