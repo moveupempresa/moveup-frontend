@@ -10,6 +10,7 @@ import '../services/app_location_service.dart';
 import '../services/event_service.dart';
 import '../services/notification_service.dart';
 import '../services/push_notification_service.dart';
+import '../widgets/atryum_backdrop.dart';
 import '../widgets/atryum_controls.dart';
 import 'create_screen.dart';
 import 'event_detail_screen.dart';
@@ -227,6 +228,9 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return AtryumScaffold(
+      backdropVariant: _selectedIndex == _profileTabIndex
+          ? AtryumBackdropVariant.profile
+          : AtryumBackdropVariant.general,
       extendBody: _selectedIndex == _exploreTabIndex,
       body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: AtryumNavigation(

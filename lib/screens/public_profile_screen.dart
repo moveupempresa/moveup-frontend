@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_backdrop.dart';
 import '../widgets/atryum_controls.dart';
 
 import '../config/api_config.dart';
@@ -150,6 +151,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return AtryumScaffold(
+      backdropVariant: AtryumBackdropVariant.profile,
       appBar: AppBar(title: Text(_username ?? 'Perfil')),
       body: SafeArea(child: _buildBody(context)),
     );

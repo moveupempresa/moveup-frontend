@@ -59,8 +59,6 @@ class AtryumStyle {
   Color get glass => dark ? const Color(0xc2252525) : const Color(0xcdf1f1f1);
   Color get stroke => dark ? const Color(0x88f1f1f1) : const Color(0x81343434);
   Color get surface => dark ? const Color(0xff101010) : platinum;
-  String get texture =>
-      dark ? 'assets/atryum/dark.webp' : 'assets/atryum/light.jpg';
 
   static const family = 'InterTight';
 

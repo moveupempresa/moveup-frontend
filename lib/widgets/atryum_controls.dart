@@ -1,30 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../constants/atryum_style.dart';
+import 'atryum_backdrop.dart';
 import 'atryum_glass.dart';
-
-class AtryumBackdrop extends StatelessWidget {
-  const AtryumBackdrop({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final style = AtryumStyle(context);
-    return RepaintBoundary(
-      child: ColoredBox(
-        color: style.surface,
-        child: Image.asset(
-          style.texture,
-          fit: BoxFit.cover,
-          excludeFromSemantics: true,
-          color: style.dark
-              ? AtryumStyle.black.withValues(alpha: .54)
-              : AtryumStyle.white.withValues(alpha: .61),
-          colorBlendMode: BlendMode.srcOver,
-        ),
-      ),
-    );
-  }
-}
 
 class AtryumLogo extends StatelessWidget {
   const AtryumLogo({super.key});
@@ -213,6 +191,7 @@ class AtryumScaffold extends StatelessWidget {
   final Widget body;
   final Widget? bottomNavigationBar;
   final bool extendBody;
+  final AtryumBackdropVariant backdropVariant;
 
   const AtryumScaffold({
     super.key,
@@ -220,13 +199,14 @@ class AtryumScaffold extends StatelessWidget {
     required this.body,
     this.bottomNavigationBar,
     this.extendBody = false,
+    this.backdropVariant = AtryumBackdropVariant.general,
   });
 
   @override
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      const AtryumBackdrop(),
+      AtryumBackdrop(variant: backdropVariant),
       Scaffold(
         backgroundColor: Colors.transparent,
         appBar: appBar,
