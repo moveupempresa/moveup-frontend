@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../constants/atryum_style.dart';
@@ -64,7 +62,6 @@ class AtryumLogo extends StatelessWidget {
 }
 
 /// One pill group for the mode switch and the main navigation.
-/// Only the floating bar samples and blurs the layer behind it.
 class AtryumTabs extends StatelessWidget {
   final List<({IconData icon, String label})> items;
   final int selectedIndex;
@@ -82,8 +79,6 @@ class AtryumTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = AtryumGlass(context);
-    final reduceEffects =
-        glass.highContrast || MediaQuery.disableAnimationsOf(context);
     final tabs = DecoratedBox(
       decoration: glass.surface(
         borderWidth: floating ? 1.2 : .9,
@@ -102,21 +97,13 @@ class AtryumTabs extends StatelessWidget {
         ),
       ),
     );
-    if (!floating) return tabs;
+    if (!floating) return glass.backdrop(tabs);
     return DecoratedBox(
       decoration: const BoxDecoration(
         borderRadius: AtryumStyle.capsule,
         boxShadow: [AtryumStyle.shadow],
       ),
-      child: ClipRRect(
-        borderRadius: AtryumStyle.capsule,
-        child: reduceEffects
-            ? tabs
-            : BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                child: tabs,
-              ),
-      ),
+      child: glass.backdrop(tabs, sigma: 12),
     );
   }
 
@@ -149,7 +136,7 @@ class AtryumTabs extends StatelessWidget {
                 vertical: floating ? 5 : 7,
                 horizontal: 5,
               ),
-              decoration: glass.surface(selected: selected, floating: floating),
+              decoration: glass.surface(selected: selected, insideTrack: true),
               child: Center(
                 heightFactor: 1,
                 child: floating
@@ -370,9 +357,8 @@ class AtryumTabStrip extends StatelessWidget implements PreferredSizeWidget {
     final glass = AtryumGlass(context);
     final style = glass.style;
     final label = AtryumStyle.display(tabs.length > 2 ? 13 : 14, spacing: -.25);
-    return Container(
+    final strip = Container(
       height: preferredSize.height - 8,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       padding: const EdgeInsets.all(2),
       decoration: liquidGlass
           ? glass.surface()
@@ -382,7 +368,9 @@ class AtryumTabStrip extends StatelessWidget implements PreferredSizeWidget {
               border: Border.all(color: style.stroke),
             ),
       child: TabBar(
-        indicator: liquidGlass ? glass.surface(selected: true) : null,
+        indicator: liquidGlass
+            ? glass.surface(selected: true, insideTrack: true)
+            : null,
         labelPadding: const EdgeInsets.symmetric(horizontal: 3),
         labelStyle: label,
         unselectedLabelStyle: label,
@@ -393,6 +381,10 @@ class AtryumTabStrip extends StatelessWidget implements PreferredSizeWidget {
             ),
         ],
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: liquidGlass ? glass.backdrop(strip) : strip,
     );
   }
 }

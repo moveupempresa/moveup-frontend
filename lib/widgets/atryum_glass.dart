@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../constants/atryum_style.dart';
@@ -14,48 +16,60 @@ class AtryumGlass {
   final bool highContrast;
 
   Color get _neutral =>
-      style.dark ? const Color(0x563e3e3e) : const Color(0x66ffffff);
+      style.dark ? const Color(0x27282828) : const Color(0x2effffff);
 
-  Color get _blue => AtryumStyle.blue.withValues(alpha: style.dark ? .86 : .92);
+  Color get _blue => Color.lerp(
+    AtryumStyle.blue,
+    Colors.black,
+    .16,
+  )!.withValues(alpha: style.dark ? .73 : .83);
 
   Color get _edge => highContrast
       ? style.stroke
       : style.dark
-      ? const Color(0x55ffffff)
-      : const Color(0x49343434);
+      ? const Color(0x493e4750)
+      : const Color(0x493b434a);
 
-  BoxDecoration surface({
+  ShapeDecoration surface({
     bool selected = false,
     double borderWidth = 1,
-    bool floating = false,
     bool floatingBase = false,
+    bool insideTrack = false,
   }) {
+    final clear = insideTrack && !selected && !highContrast;
     final fill = selected
         ? _blue
         : floatingBase
-        ? (style.dark ? const Color(0xa1242424) : const Color(0xa5ffffff))
+        ? (style.dark ? const Color(0x99202020) : const Color(0x92ffffff))
         : _neutral;
-    return BoxDecoration(
-      borderRadius: AtryumStyle.capsule,
+    final side = BorderSide(
+      color: clear
+          ? Colors.transparent
+          : selected
+          ? _edge.withValues(alpha: insideTrack ? .22 : .54)
+          : _edge,
+      width: borderWidth,
+    );
+    return ShapeDecoration(
       color: highContrast
           ? (selected ? AtryumStyle.blue : style.surface)
-          : null,
-      gradient: highContrast ? null : _glassGradient(fill, style.dark),
-      border: Border.all(
-        color: selected ? AtryumStyle.rim.withValues(alpha: .72) : _edge,
-        width: borderWidth,
+          : clear
+          ? null
+          : fill,
+      shape: highContrast
+          ? StadiumBorder(side: side)
+          : _GlassStadiumBorder(dark: style.dark, side: side),
+    );
+  }
+
+  Widget backdrop(Widget child, {double sigma = 5}) {
+    if (highContrast || MediaQuery.disableAnimationsOf(context)) return child;
+    return ClipRRect(
+      borderRadius: AtryumStyle.capsule,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        child: child,
       ),
-      boxShadow: floating && selected && !highContrast
-          ? [
-              BoxShadow(
-                color: AtryumStyle.black.withValues(
-                  alpha: style.dark ? .24 : .13,
-                ),
-                blurRadius: 7,
-                offset: const Offset(0, 2),
-              ),
-            ]
-          : null,
     );
   }
 
@@ -84,7 +98,7 @@ class AtryumGlass {
         toggleButtonsTheme: theme.toggleButtonsTheme.copyWith(
           fillColor: _blue,
           borderColor: _edge,
-          selectedBorderColor: AtryumStyle.rim.withValues(alpha: .68),
+          selectedBorderColor: _edge,
         ),
         // ToggleButtons inherits this layer for its internal TextButtons.
         textButtonTheme: TextButtonThemeData(
@@ -149,19 +163,19 @@ class AtryumGlass {
   }
 }
 
-// Keep the glints at the rim and the soft inner shade near the base so the
-// center has an even tint behind the label.
+// The tint stays translucent through the center. A broad reflection near the
+// bottom is separate from the thin highlight that follows the edge.
 LinearGradient _glassGradient(Color fill, bool dark) => LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [
-    Color.alphaBlend(Colors.white.withValues(alpha: dark ? .19 : .25), fill),
-    Color.alphaBlend(Colors.white.withValues(alpha: .06), fill),
+    Color.alphaBlend(Colors.black.withValues(alpha: dark ? .20 : .11), fill),
+    Color.alphaBlend(Colors.black.withValues(alpha: .06), fill),
     fill,
-    Color.alphaBlend(Colors.black.withValues(alpha: dark ? .17 : .11), fill),
-    Color.alphaBlend(Colors.white.withValues(alpha: dark ? .12 : .20), fill),
+    Color.alphaBlend(Colors.white.withValues(alpha: dark ? .08 : .12), fill),
+    Color.alphaBlend(Colors.white.withValues(alpha: dark ? .24 : .36), fill),
   ],
-  stops: const [0, .14, .53, .88, 1],
+  stops: const [0, .24, .58, .82, 1],
 );
 
 /// Adds a soft rim without changing the native stadium geometry.
@@ -175,19 +189,52 @@ class _GlassStadiumBorder extends StadiumBorder {
       _GlassStadiumBorder(dark: dark, side: side ?? this.side);
 
   @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is _GlassStadiumBorder
+      ? copyWith(side: BorderSide.lerp(a.side, side, t))
+      : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) => b is _GlassStadiumBorder
+      ? b.copyWith(side: BorderSide.lerp(side, b.side, t))
+      : super.lerpTo(b, t);
+
+  @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    super.paint(canvas, rect, textDirection: textDirection);
-    final inside = getInnerPath(rect, textDirection: textDirection);
+    if (side.style == BorderStyle.none || side.color.a == 0 || rect.isEmpty) {
+      return;
+    }
+    final rimStrength = side.color.a;
+    final rim = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Colors.white.withValues(alpha: rimStrength * (dark ? 1.18 : 1.55)),
+        side.color,
+        side.color,
+        Colors.white.withValues(alpha: rimStrength * (dark ? 2.45 : 2.75)),
+      ],
+      stops: const [0, .24, .68, 1],
+    );
+    final boundary = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(rect.shortestSide / 2),
+    );
+    final inside = boundary.deflate(side.strokeInset);
     canvas
+      ..drawDRRect(
+        boundary.inflate(side.strokeOutset),
+        inside,
+        Paint()..shader = rim.createShader(rect),
+      )
       ..save()
-      ..clipPath(inside)
-      ..drawPath(
+      ..clipRRect(inside)
+      ..drawRRect(
         inside,
         Paint()
-          ..shader = _glassGradient(Colors.transparent, dark).createShader(rect)
+          ..shader = rim.createShader(rect)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+          ..strokeWidth = 2
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       )
       ..restore();
   }
@@ -203,7 +250,10 @@ class _GlassStadiumBorder extends StadiumBorder {
     super.paintInterior(
       canvas,
       rect,
-      Paint()..shader = _glassGradient(paint.color, dark).createShader(rect),
+      paint.color.a == 0 || paint.shader != null || paint.maskFilter != null
+            ? paint
+            : Paint()
+        ..shader = _glassGradient(paint.color, dark).createShader(rect),
       textDirection: textDirection,
     );
   }
