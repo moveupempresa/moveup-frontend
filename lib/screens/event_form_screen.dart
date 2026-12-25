@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -2234,7 +2235,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
             ..._sessions.asMap().entries.map((entry) {
               final i = entry.key;
               final s = entry.value;
-              return Card(
+              return AtryumCard(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   onTap: () => _openSessionSheet(existing: s),
@@ -2457,7 +2458,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 final packTypeLabel = p.packType == PackType.customizable
                     ? '${p.packType.label} (máx. ${p.maxSelectableSessions} sesiones)'
                     : p.packType.label;
-                return Card(
+                return AtryumCard(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     onTap: () => _openPackSheet(existing: p),
@@ -2512,7 +2513,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
           if (_includeTerms) ...[
             const SizedBox(height: 8),
             if (_hasEffectiveTerms)
-              Card(
+              AtryumCard(
                 child: ListTile(
                   leading: const Icon(Icons.picture_as_pdf_outlined),
                   title: Text(
@@ -3233,7 +3234,7 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
               )
             else
               ..._slots.map(
-                (slot) => Card(
+                (slot) => AtryumCard(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     onTap: () => _openSlotSheet(existing: slot),
@@ -3294,7 +3295,7 @@ class _RecurringScheduleScreenState extends State<_RecurringScheduleScreen> {
                   title: 'Sesiones generadas',
                   items: sessions,
                   startOf: (s) => s.startDatetime!,
-                  cardBuilder: (s) => Card(
+                  cardBuilder: (s) => AtryumCard(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       title: Text(s.name),

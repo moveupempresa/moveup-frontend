@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'atryum_card.dart';
+import 'atryum_cover_art.dart';
 
 import '../config/api_config.dart';
 import '../models/reservation.dart';
@@ -36,12 +38,17 @@ class ReservationCard extends StatelessWidget {
 
   (IconData, Color, String) _statusInfo(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return switch (reservation.status) {
-      'confirmed' => (Icons.check_circle, Colors.green.shade700, 'Confirmado'),
+      'confirmed' => (
+        Icons.check_circle,
+        dark ? Colors.green.shade300 : Colors.green.shade900,
+        'Confirmado',
+      ),
       'pending' => (Icons.hourglass_top, primary, 'Pendiente de aprobación'),
       'awaiting_payment' => (
         Icons.hourglass_bottom,
-        Colors.amber.shade800,
+        !dark ? const Color(0xff844a08) : Colors.amber.shade800,
         'Esperando pago',
       ),
       'waitlisted' => (Icons.notifications_active, primary, 'Lista de espera'),
@@ -66,7 +73,7 @@ class ReservationCard extends StatelessWidget {
     final statusColor = isPast ? greyColor : rawStatusInfo.$2;
     final statusLabel = rawStatusInfo.$3;
 
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -94,17 +101,10 @@ class ReservationCard extends StatelessWidget {
                             ),
                           ),
                         )
-                      : Container(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.play_circle_outline,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
+                      : const AtryumCoverArt(
+                          design: AtryumCoverDesign.sculptedRelief,
+                          icon: Icons.play_circle_outline,
+                          iconSize: 24,
                         ),
                 ),
               ),

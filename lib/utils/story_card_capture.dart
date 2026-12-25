@@ -23,6 +23,11 @@ Future<File?> captureEventStoryCard({
     } catch (_) {
       // Falls back to the plain gradient background baked into the card.
     }
+  } else {
+    await precacheImage(
+      const AssetImage('assets/atryum/cover-symbol-relief.png'),
+      context,
+    );
   }
   if (!context.mounted) return null;
 

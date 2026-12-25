@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../config/api_config.dart';
 import '../models/pending_request.dart';
+import 'atryum_card.dart';
+import 'atryum_controls.dart';
 
 class PendingRequestCard extends StatelessWidget {
   final PendingRequest request;
@@ -19,7 +21,8 @@ class PendingRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final coverUrl = request.eventCoverMediaUrl;
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -32,14 +35,18 @@ class PendingRequestCard extends StatelessWidget {
               child: SizedBox(
                 width: 56,
                 height: 56,
-                child: Image.network(
-                  ApiConfig.mediaUrl(request.eventCoverMediaUrl),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    child: const Icon(Icons.image_not_supported_outlined),
-                  ),
-                ),
+                child: coverUrl == null || coverUrl.isEmpty
+                    ? const AtryumCover()
+                    : Image.network(
+                        ApiConfig.mediaUrl(coverUrl),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                          child: const Icon(Icons.image_not_supported_outlined),
+                        ),
+                      ),
               ),
             ),
             const SizedBox(width: 12),
@@ -52,7 +59,9 @@ class PendingRequestCard extends StatelessWidget {
                       CircleAvatar(
                         radius: 12,
                         backgroundImage: request.profileImage != null
-                            ? NetworkImage(ApiConfig.mediaUrl(request.profileImage!))
+                            ? NetworkImage(
+                                ApiConfig.mediaUrl(request.profileImage!),
+                              )
                             : null,
                         child: request.profileImage == null
                             ? Text(
@@ -78,8 +87,8 @@ class PendingRequestCard extends StatelessWidget {
                   Text(
                     '${request.eventTitle} · ${request.packName}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

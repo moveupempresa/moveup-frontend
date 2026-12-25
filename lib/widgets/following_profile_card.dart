@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'atryum_card.dart';
 
 import '../config/api_config.dart';
 import '../models/popular_profile.dart';
@@ -22,7 +23,7 @@ class FollowingProfileCard extends StatelessWidget {
       profile.country,
     ].where((s) => s.isNotEmpty).join(', ');
 
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

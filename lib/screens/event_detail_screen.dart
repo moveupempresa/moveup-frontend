@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -782,7 +783,7 @@ class _SessionCardState extends State<_SessionCard> {
     final colorScheme = Theme.of(context).colorScheme;
     final isPast = _isPast;
 
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       color: isPast ? colorScheme.surfaceContainerHighest : null,
       child: Padding(
@@ -1010,7 +1011,7 @@ class _PackCardState extends State<_PackCard> {
         .whereType<Session>()
         .toList();
 
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Stack(
         children: [

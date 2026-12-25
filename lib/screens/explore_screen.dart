@@ -1083,6 +1083,7 @@ class ExploreScreenState extends State<ExploreScreen> {
             SizedBox(
               height: EventMiniCard.height(context),
               child: ListView.separated(
+                clipBehavior: Clip.none,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AtryumStyle.inset,

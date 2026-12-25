@@ -69,10 +69,12 @@ class EventStoryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'ATRYUM',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: coverUrl == null && !AtryumStyle(context).dark
+                        ? Colors.black
+                        : Colors.white,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                     letterSpacing: 3,

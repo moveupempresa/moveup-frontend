@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'atryum_card.dart';
 import 'atryum_controls.dart';
 
 import '../config/api_config.dart';
@@ -57,8 +58,10 @@ class EventCard extends StatelessWidget {
         ? Image.network(
             ApiConfig.mediaUrl(imageUrl),
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
-                const AtryumCover(icon: Icons.image_not_supported_outlined),
+            errorBuilder: (_, __, ___) => const AtryumCover(
+              icon: Icons.image_not_supported_outlined,
+              adaptive: false,
+            ),
           )
         : AtryumCover(
             icon: event.coverVideoUrl == null
@@ -76,7 +79,7 @@ class EventCard extends StatelessWidget {
     final isPast = event.isPast;
     final greyColor = colorScheme.outline;
     final organizerColor = isPast ? greyColor : colorScheme.primary;
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

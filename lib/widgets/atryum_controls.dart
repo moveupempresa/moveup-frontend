@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'atryum_card.dart';
 
 import '../constants/atryum_style.dart';
 import 'atryum_backdrop.dart';
+import 'atryum_cover_art.dart';
 import 'atryum_glass.dart';
 
 class AtryumLogo extends StatelessWidget {
@@ -269,7 +271,7 @@ class AtryumGroup extends StatelessWidget {
   const AtryumGroup({super.key, required this.children});
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AtryumCard(
     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     clipBehavior: Clip.antiAlias,
     child: Column(
@@ -283,40 +285,57 @@ class AtryumGroup extends StatelessWidget {
 
 class AtryumCover extends StatelessWidget {
   final IconData? icon;
-  const AtryumCover({super.key, this.icon});
+  final bool adaptive;
+  final bool creating;
+  const AtryumCover({
+    super.key,
+    this.icon,
+    this.adaptive = true,
+    this.creating = false,
+  });
 
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      Image.asset(
-        'assets/atryum/dark.webp',
-        fit: BoxFit.cover,
-        excludeFromSemantics: true,
-      ),
-      const DecoratedBox(
-        decoration: BoxDecoration(gradient: AtryumStyle.posterLight),
-      ),
-      Align(
-        alignment: const Alignment(.94, -.88),
-        child: FractionallySizedBox(
-          widthFactor: .72,
-          heightFactor: .8,
-          child: Image.asset(
-            'assets/atryum/symbol.png',
-            color: AtryumStyle.silver.withValues(alpha: .64),
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
+  Widget build(BuildContext context) {
+    if (adaptive) {
+      return AtryumCoverArt(
+        design: creating
+            ? AtryumCoverDesign.sculpturalLiquid
+            : AtryumCoverDesign.sculptedRelief,
+        icon: icon,
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/atryum/dark.webp',
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(gradient: AtryumStyle.posterLight),
+        ),
+        Align(
+          alignment: const Alignment(.94, -.88),
+          child: FractionallySizedBox(
+            widthFactor: .72,
+            heightFactor: .8,
+            child: Image.asset(
+              'assets/atryum/symbol.png',
+              color: AtryumStyle.silver.withValues(alpha: .64),
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
           ),
         ),
-      ),
-      if (icon != null)
-        Align(
-          alignment: Alignment.center,
-          child: Icon(icon, size: 28, color: AtryumStyle.white),
-        ),
-    ],
-  );
+        if (icon != null)
+          Align(
+            alignment: Alignment.center,
+            child: Icon(icon, size: 28, color: AtryumStyle.white),
+          ),
+      ],
+    );
+  }
 }
 
 /// Retains the surrounding DefaultTabController, including page swipes.

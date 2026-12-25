@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'atryum_card.dart';
+import 'atryum_cover_art.dart';
 
 import '../config/api_config.dart';
 import '../models/cancelled_reservation.dart';
@@ -63,10 +65,9 @@ class CancelledReservationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final coverUrl = cancellation.eventCoverMediaUrl;
 
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
@@ -93,11 +94,10 @@ class CancelledReservationCard extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Container(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.image_not_supported_outlined),
+                    : const AtryumCoverArt(
+                        design: AtryumCoverDesign.sculptedRelief,
+                        icon: Icons.image_not_supported_outlined,
+                        iconSize: 24,
                       ),
               ),
             ),

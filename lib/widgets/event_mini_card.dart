@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'atryum_card.dart';
 import 'atryum_controls.dart';
 
 import '../config/api_config.dart';
@@ -34,7 +35,10 @@ class EventMiniCard extends StatelessWidget {
       event.country,
     ].where((text) => text.isNotEmpty).join(', ');
     final image = event.coverImageUrl;
-    final foreground = event.isPast ? AtryumStyle.silver : AtryumStyle.white;
+    final lightCover = image == null && !AtryumStyle(context).dark;
+    final foreground = lightCover
+        ? (event.isPast ? AtryumStyle.graphite : AtryumStyle.black)
+        : (event.isPast ? AtryumStyle.silver : AtryumStyle.white);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final width = wide
         ? (screenWidth -
@@ -42,81 +46,85 @@ class EventMiniCard extends StatelessWidget {
                   MediaQuery.paddingOf(context).horizontal)
               .clamp(150.0, 490.0)
         : (screenWidth * .405).clamp(150.0, 205.0);
+    final outline = RoundedRectangleBorder(borderRadius: AtryumStyle.poster);
+    final card = Material(
+      color: AtryumStyle.graphite,
+      shape: outline,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (image != null)
+            Image.network(
+              ApiConfig.mediaUrl(image),
+              fit: BoxFit.cover,
+              cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
+                  .ceil(),
+              errorBuilder: (_, _, _) => const AtryumCover(
+                icon: Icons.image_not_supported_outlined,
+                adaptive: false,
+              ),
+            )
+          else
+            AtryumCover(
+              icon: event.coverVideoUrl == null
+                  ? null
+                  : Icons.play_circle_outline,
+            ),
+          if (image != null)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: atryumPhotoShade(finished: event.isPast),
+              ),
+            ),
+          if (event.isSaved)
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Icon(
+                Icons.bookmark,
+                semanticLabel: 'Guardado',
+                color: lightCover ? AtryumStyle.black : AtryumStyle.white,
+                shadows: lightCover ? null : const [Shadow(blurRadius: 5)],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(13),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  event.title,
+                  style: AtryumStyle.display(
+                    wide ? 22 : 17,
+                    heavy: true,
+                    color: foreground,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (event.isPast) ...[
+                  const SizedBox(height: 4),
+                  const FinishedBadge(),
+                ],
+                if (date != null)
+                  _detail(Icons.calendar_today_outlined, date, foreground),
+                if (place.isNotEmpty)
+                  _detail(Icons.place_outlined, place, foreground),
+              ],
+            ),
+          ),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(onTap: onTap),
+          ),
+        ],
+      ),
+    );
     return SizedBox(
       width: width,
-      child: Material(
-        color: AtryumStyle.graphite,
-        shape: RoundedRectangleBorder(
-          borderRadius: AtryumStyle.poster,
-          side: BorderSide(color: AtryumStyle(context).stroke),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (image != null)
-              Image.network(
-                ApiConfig.mediaUrl(image),
-                fit: BoxFit.cover,
-                cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
-                    .ceil(),
-                errorBuilder: (_, _, _) =>
-                    const AtryumCover(icon: Icons.image_not_supported_outlined),
-              )
-            else
-              AtryumCover(
-                icon: event.coverVideoUrl == null
-                    ? null
-                    : Icons.play_circle_outline,
-              ),
-            const DecoratedBox(
-              decoration: BoxDecoration(gradient: AtryumStyle.shade),
-            ),
-            if (event.isSaved)
-              const Positioned(
-                top: 10,
-                right: 10,
-                child: Icon(
-                  Icons.bookmark,
-                  semanticLabel: 'Guardado',
-                  color: AtryumStyle.white,
-                  shadows: [Shadow(blurRadius: 5)],
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(13),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    event.title,
-                    style: AtryumStyle.display(
-                      wide ? 22 : 17,
-                      heavy: true,
-                      color: foreground,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (event.isPast) ...[
-                    const SizedBox(height: 4),
-                    const FinishedBadge(),
-                  ],
-                  if (date != null)
-                    _detail(Icons.calendar_today_outlined, date, foreground),
-                  if (place.isNotEmpty)
-                    _detail(Icons.place_outlined, place, foreground),
-                ],
-              ),
-            ),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(onTap: onTap),
-            ),
-          ],
-        ),
-      ),
+      child: AtryumCardSurface(outline: outline, photo: true, child: card),
     );
   }
 

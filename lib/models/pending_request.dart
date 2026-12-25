@@ -2,7 +2,7 @@ class PendingRequest {
   final String id;
   final String eventId;
   final String eventTitle;
-  final String eventCoverMediaUrl;
+  final String? eventCoverMediaUrl;
   final String packId;
   final String packName;
   final String userId;
@@ -28,16 +28,16 @@ class PendingRequest {
   String get requesterName => displayName.isNotEmpty ? displayName : username;
 
   factory PendingRequest.fromJson(Map<String, dynamic> json) => PendingRequest(
-        id: json['id'] as String,
-        eventId: json['eventId'] as String,
-        eventTitle: json['eventTitle'] as String,
-        eventCoverMediaUrl: json['eventCoverMediaUrl'] as String,
-        packId: json['packId'] as String,
-        packName: json['packName'] as String,
-        userId: json['userId'] as String,
-        username: json['username'] as String,
-        displayName: json['displayName'] as String? ?? '',
-        profileImage: json['profileImage'] as String?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+    id: json['id'] as String,
+    eventId: json['eventId'] as String,
+    eventTitle: json['eventTitle'] as String,
+    eventCoverMediaUrl: json['eventCoverMediaUrl'] as String?,
+    packId: json['packId'] as String,
+    packName: json['packName'] as String,
+    userId: json['userId'] as String,
+    username: json['username'] as String,
+    displayName: json['displayName'] as String? ?? '',
+    profileImage: json['profileImage'] as String?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 }

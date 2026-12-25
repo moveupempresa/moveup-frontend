@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 
 import '../models/pack.dart';
@@ -482,7 +483,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
     final selected = _selectedSessionIds.contains(s.id);
     final showCheckmark = _isCustomizable && _isCommitted && selected;
 
-    return Card(
+    return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: showCheckbox

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 
 import '../config/api_config.dart';
@@ -290,7 +291,7 @@ class ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          Card(
+          AtryumCard(
             margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -343,7 +344,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           ),
           if (!_profile.contactMethods.hasAny) ...[
             const SizedBox(height: 16),
-            Card(
+            AtryumCard(
               color: Theme.of(context).colorScheme.errorContainer,
               child: ListTile(
                 leading: Icon(

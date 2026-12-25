@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 import '../constants/atryum_style.dart';
 
@@ -142,22 +143,23 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Widget _buildProContent() {
+    final lightCover = !AtryumStyle(context).dark;
+    final ink = lightCover ? AtryumStyle.black : AtryumStyle.white;
+    final supportingInk = lightCover
+        ? AtryumStyle.graphite
+        : AtryumStyle.platinum;
     return RefreshIndicator(
       onRefresh: _loadTemplates,
       child: ListView(
         padding: const EdgeInsets.all(AtryumStyle.inset),
         children: [
-          Card(
+          AtryumCard(
+            photo: true,
             clipBehavior: Clip.antiAlias,
             margin: EdgeInsets.zero,
             child: Stack(
               children: [
-                const Positioned.fill(child: AtryumCover()),
-                const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(gradient: AtryumStyle.shade),
-                  ),
-                ),
+                const Positioned.fill(child: AtryumCover(creating: true)),
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -183,21 +185,18 @@ class _CreateScreenState extends State<CreateScreen> {
                                   style: AtryumStyle.display(
                                     30,
                                     heavy: true,
-                                    color: AtryumStyle.white,
+                                    color: ink,
                                   ),
                                 ),
                               ),
-                              const Icon(
-                                Icons.arrow_forward_rounded,
-                                color: AtryumStyle.white,
-                              ),
+                              Icon(Icons.arrow_forward_rounded, color: ink),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Clase, workshop, battle, fiesta y más',
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: AtryumStyle.platinum),
+                                ?.copyWith(color: supportingInk),
                           ),
                         ],
                       ),
@@ -241,7 +240,7 @@ class _CreateScreenState extends State<CreateScreen> {
       Text('Plantillas', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       ...templates.map(
-        (template) => Card(
+        (template) => AtryumCard(
           child: ListTile(
             leading: const Icon(Icons.description_outlined),
             title: Text(
