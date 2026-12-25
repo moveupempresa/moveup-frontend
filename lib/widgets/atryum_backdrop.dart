@@ -62,6 +62,8 @@ class AtryumBackdrop extends StatelessWidget {
   Widget _emphasizeLightSymbol(Widget image) {
     // Keep the existing grain. The second layer shades only the broad tones
     // of the symbol by blurring a mask derived from the same artwork.
+    const strength = 7.9;
+    const paperTone = 244.6;
     final shade = ImageFiltered(
       imageFilter: ImageFilter.blur(sigmaX: 1.6, sigmaY: 1.6),
       child: ColorFiltered(
@@ -69,20 +71,33 @@ class AtryumBackdrop extends StatelessWidget {
           0, 0, 0, 0, 0, // Red
           0, 0, 0, 0, 0, // Green
           0, 0, 0, 0, 0, // Blue
-          0, -.40, 0, 0, 98, // Opacity follows .40 × (245 − green).
+          0, -strength, 0, 0, paperTone * strength,
         ]),
         child: image,
       ),
     );
 
     // Retain the existing contrast floor for blue text over the background.
+    const contrastFloor = ColorFilter.mode(
+      Color(0xffdddddc),
+      BlendMode.lighten,
+    );
+    final shadedArtwork = ColorFiltered(
+      colorFilter: contrastFloor,
+      child: Stack(fit: StackFit.expand, children: [image, shade]),
+    );
+    // Let the original fine grain show through where the stronger shade hits
+    // the contrast floor. Both layers share the same minimum luminance.
     return ClipRect(
-      child: ColorFiltered(
-        colorFilter: const ColorFilter.mode(
-          Color(0xffdddddc),
-          BlendMode.lighten,
-        ),
-        child: Stack(fit: StackFit.expand, children: [image, shade]),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          shadedArtwork,
+          Opacity(
+            opacity: .16,
+            child: ColorFiltered(colorFilter: contrastFloor, child: image),
+          ),
+        ],
       ),
     );
   }
