@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'atryum_typography.dart';
 
@@ -60,6 +61,12 @@ class AtryumStyle {
   Color get glass => dark ? const Color(0xc2252525) : const Color(0xcdf1f1f1);
   Color get stroke => dark ? const Color(0x88f1f1f1) : const Color(0x81343434);
   Color get surface => dark ? const Color(0xff101010) : platinum;
+
+  static ButtonStyle profileAction(BuildContext context) => TextButton.styleFrom(
+    foregroundColor:Theme.of(context).colorScheme.onSurface,
+    minimumSize:const Size(48,48),
+    padding:const EdgeInsets.symmetric(horizontal:8),
+  );
 
   static ThemeData theme(Brightness brightness) {
     TextStyle heading(double size, {bool heavy = false, Color? color}) =>
@@ -144,6 +151,9 @@ class AtryumStyle {
       canvasColor: style.panel,
       iconTheme: base.iconTheme.copyWith(color: style.ink),
       appBarTheme: AppBarTheme(
+        systemOverlayStyle: style.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         backgroundColor: Colors.transparent,
         foregroundColor: style.ink,
         elevation: 0,

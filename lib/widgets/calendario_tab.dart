@@ -1,3 +1,4 @@
+import '../constants/atryum_style.dart';
 import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -410,11 +411,7 @@ class CalendarioTabState extends State<CalendarioTab> {
                 Theme.of(context).colorScheme.primary,
                 'Asistes',
               ),
-              _legendDot(
-                context,
-                Theme.of(context).colorScheme.error,
-                'Tus eventos',
-              ),
+              _legendDot(context, AtryumStyle.ember, 'Tus eventos'),
               _legendDot(
                 context,
                 Theme.of(context).colorScheme.secondary,
@@ -440,7 +437,7 @@ class CalendarioTabState extends State<CalendarioTab> {
     if (_dayViewActive) return _buildDayDetailView(context, itemsByDay);
 
     final attendingColor = Theme.of(context).colorScheme.primary;
-    final ownedColor = Theme.of(context).colorScheme.error;
+    const ownedColor = AtryumStyle.ember;
     final noteColor = Theme.of(context).colorScheme.secondary;
 
     return RefreshIndicator(
@@ -762,7 +759,7 @@ class CalendarioTabState extends State<CalendarioTab> {
     final dayItems = itemsByDay[day] ?? const <_CalendarItem>[];
     final dateKey = _dateKey(day);
     final attendingColor = Theme.of(context).colorScheme.primary;
-    final ownedColor = Theme.of(context).colorScheme.error;
+    const ownedColor = AtryumStyle.ember;
     final noteColor = Theme.of(context).colorScheme.secondary;
 
     Color blockColor(_CalendarItem item) =>
@@ -770,7 +767,7 @@ class CalendarioTabState extends State<CalendarioTab> {
 
     Color blockTextColor(_CalendarItem item) {
       final scheme = Theme.of(context).colorScheme;
-      return item.isAttending ? scheme.onPrimary : scheme.onError;
+      return item.isAttending ? scheme.onPrimary : Colors.white;
     }
 
     final blocks = <Widget>[];
@@ -796,7 +793,9 @@ class CalendarioTabState extends State<CalendarioTab> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
-                  color: blockColor(item).withValues(alpha: 0.85),
+                  color: item.isOwned && !item.isAttending
+                      ? ownedColor
+                      : blockColor(item).withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(

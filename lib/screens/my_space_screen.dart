@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import '../widgets/atryum_controls.dart';
 
@@ -490,16 +491,13 @@ class MySpaceScreenState extends State<MySpaceScreen> {
           ? ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    'Los eventos que guardes aparecerán aquí.',
+                    style: AtryumTypography.reading(14),
+                    textAlign: TextAlign.center,
                   ),
-                  alignment: Alignment.center,
-                  child: const Text('Todavía no has guardado ningún evento'),
                 ),
               ],
             )

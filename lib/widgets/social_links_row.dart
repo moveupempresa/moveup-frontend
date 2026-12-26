@@ -1,3 +1,4 @@
+import '../constants/atryum_style.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -60,7 +61,10 @@ class SocialLinksRow extends StatelessWidget {
       ),
   ];
 
-  Future<void> _showSheet(BuildContext context, List<(IconData, String, String)> entries) async {
+  Future<void> _showSheet(
+    BuildContext context,
+    List<(IconData, String, String)> entries,
+  ) async {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -89,7 +93,8 @@ class SocialLinksRow extends StatelessWidget {
     final entries = _entries();
     if (entries.isEmpty) return const SizedBox.shrink();
 
-    return OutlinedButton.icon(
+    return TextButton.icon(
+      style: AtryumStyle.profileAction(context),
       onPressed: () => _showSheet(context, entries),
       icon: const Icon(Icons.share_outlined, size: 18),
       label: const Text('RRSS'),

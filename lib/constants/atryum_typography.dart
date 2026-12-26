@@ -36,6 +36,12 @@ abstract final class AtryumTypography {
       _style(base * .85, FontWeight.w600, 1.20, -base * .01);
   static TextStyle body(double base) =>
       _style(_size(base, .90), FontWeight.w400, 1.46, .035);
+  static TextStyle reading(double base, {bool emphasized = false}) => _style(
+    _size(base, .90) * 1.06,
+    emphasized ? FontWeight.w600 : FontWeight.w400,
+    1.5,
+    .035,
+  );
   static TextStyle control(double base) =>
       _style(_size(base, .90), FontWeight.w500, 1.18, .03);
   static TextStyle filter(double base) =>

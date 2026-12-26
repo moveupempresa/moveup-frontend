@@ -1,3 +1,4 @@
+import '../../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/atryum_controls.dart';
 
@@ -627,9 +628,7 @@ class _NotificationTileState extends State<_NotificationTile> {
           : Icon(_icon, color: Theme.of(context).colorScheme.primary),
       title: Text(
         notification.message,
-        style: notification.read
-            ? null
-            : const TextStyle(fontWeight: FontWeight.bold),
+        style: AtryumTypography.reading(14, emphasized: !notification.read),
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -42,7 +42,7 @@ class _LayeredBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final density = MediaQuery.devicePixelRatioOf(context);
     const grain = .25;
-    final ambient = dark ? const Color(0x1e454953) : const Color(0xbaffffff);
+    final ambient = dark ? const Color(0x16454953) : const Color(0xbaffffff);
 
     return RepaintBoundary(
       child: LayoutBuilder(
@@ -61,8 +61,8 @@ class _LayeredBackdrop extends StatelessWidget {
             'assets/atryum/backdrop-symbol-mask.png',
             cacheWidth: decodedWidth.clamp(64, 1712),
             fit: BoxFit.cover,
-            filterQuality: FilterQuality.medium,
-            color: dark ? const Color(0xff2a2c2f) : const Color(0xffdfe0e0),
+            filterQuality: FilterQuality.high,
+            color: dark ? const Color(0xff242629) : const Color(0xffd7d8d8),
             excludeFromSemantics: true,
           );
           if (profile || bounds.width < viewport.width) {
@@ -106,9 +106,9 @@ class _LayeredBackdrop extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: dark
                         ? const [
-                            Color(0xff0c0d0e),
-                            Color(0xff111214),
-                            Color(0xff0a0a0b),
+                            Color(0xff08090a),
+                            Color(0xff0b0c0e),
+                            Color(0xff070708),
                           ]
                         : const [
                             Color(0xfff8f7f5),

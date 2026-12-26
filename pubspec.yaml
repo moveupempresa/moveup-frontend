@@ -1,7 +1,7 @@
 name: move_up_app
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+20
+version: 0.1.0+21
 
 environment:
   sdk: ^3.8.1
@@ -36,6 +36,8 @@ flutter:
   assets:
     - assets/atryum/symbol.png
     - assets/atryum/wordmark.png
+    - assets/atryum/explore-lockup.png
+    - assets/atryum/wordmark-lowercase.png
     - assets/atryum/wordmark-original.png
     - assets/atryum/dark.webp
     - assets/atryum/light.jpg

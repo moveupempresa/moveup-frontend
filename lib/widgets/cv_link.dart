@@ -1,3 +1,4 @@
+import '../constants/atryum_style.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,7 +28,8 @@ class CvLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
+    return TextButton.icon(
+      style: AtryumStyle.profileAction(context),
       onPressed: () => _open(context),
       icon: const Icon(Icons.description_outlined, size: 18),
       label: const Text('Ver CV'),

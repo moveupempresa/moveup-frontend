@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
@@ -266,6 +267,11 @@ class ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ],
+                    TextButton.icon(
+                      onPressed: _editProfile,
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: const Text('Editar perfil'),
+                    ),
                     if (_profile.experience > 0) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -283,50 +289,40 @@ class ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 16),
           Text(
             _profile.bio.isNotEmpty ? _profile.bio : 'Sin biografía',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: AtryumTypography.reading(14).copyWith(
               fontStyle: _profile.bio.isEmpty
                   ? FontStyle.italic
                   : FontStyle.normal,
               color: Theme.of(context).colorScheme.outline,
             ),
           ),
-          const SizedBox(height: 20),
-          AtryumCard(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: IntrinsicHeight(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _NetworkStat(
-                        count: _followersCount,
-                        label: 'Seguidores',
-                        onTap: () => _openNetwork(NetworkMode.followers),
-                      ),
-                    ),
-                    const VerticalDivider(width: 1, thickness: 1),
-                    Expanded(
-                      child: _NetworkStat(
-                        count: _followingCount,
-                        label: 'Seguidos',
-                        onTap: () => _openNetwork(NetworkMode.following),
-                      ),
-                    ),
-                    const VerticalDivider(width: 1, thickness: 1),
-                    Expanded(
-                      child: _NetworkStat(
-                        count: _favoritesCount,
-                        label: 'Favoritos',
-                        onTap: () => _openNetwork(NetworkMode.favorites),
-                      ),
-                    ),
-                  ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _NetworkStat(
+                  count: _followersCount,
+                  label: 'Seguidores',
+                  onTap: () => _openNetwork(NetworkMode.followers),
                 ),
               ),
-            ),
+              Expanded(
+                child: _NetworkStat(
+                  count: _followingCount,
+                  label: 'Seguidos',
+                  onTap: () => _openNetwork(NetworkMode.following),
+                ),
+              ),
+              Expanded(
+                child: _NetworkStat(
+                  count: _favoritesCount,
+                  label: 'Favoritos',
+                  onTap: () => _openNetwork(NetworkMode.favorites),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
@@ -385,13 +381,6 @@ class ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 24),
-          Center(
-            child: OutlinedButton(
-              onPressed: _editProfile,
-              child: const Text('Editar perfil'),
-            ),
-          ),
         ],
       ),
     );
@@ -401,15 +390,15 @@ class ProfileScreenState extends State<ProfileScreen> {
     if (_profile.gallery.isEmpty) {
       return ListView(
         children: [
-          const SizedBox(height: 120),
+          const SizedBox(height: 32),
           Icon(
             Icons.photo_library_outlined,
-            size: 40,
+            size: 24,
             color: Theme.of(context).colorScheme.outline,
           ),
           const SizedBox(height: 12),
           Text(
-            'Sin imágenes todavía',
+            'Tu galería aún no tiene imágenes',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.outline,
@@ -564,7 +553,7 @@ class _NetworkStat extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         child: Column(
           children: [
             Text(

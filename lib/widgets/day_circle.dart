@@ -1,3 +1,4 @@
+import '../constants/atryum_style.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -28,7 +29,12 @@ class DayCircle extends StatelessWidget {
           Text(
             '$day',
             style: TextStyle(
-              color: Theme.of(context).colorScheme.onPrimary,
+              color: colors.contains(AtryumStyle.ember)
+                  ? Colors.white
+                  : Theme.of(context).colorScheme.onPrimary,
+              shadows: colors.contains(AtryumStyle.ember) && colors.length > 1
+                  ? const [Shadow(color: Colors.black87, blurRadius: 3)]
+                  : null,
               fontWeight: FontWeight.bold,
             ),
           ),

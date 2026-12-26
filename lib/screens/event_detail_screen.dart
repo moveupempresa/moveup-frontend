@@ -467,10 +467,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    event.description,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                  Text(event.description, style: AtryumTypography.reading(14)),
                   const SizedBox(height: 20),
                 ],
                 if (event.style.isNotEmpty) ...[

@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import '../widgets/atryum_backdrop.dart';
 import '../widgets/atryum_controls.dart';
@@ -164,10 +165,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     if (_error != null) {
       return ListView(
         children: [
-          const SizedBox(height: 120),
+          const SizedBox(height: 32),
           Icon(
             Icons.error_outline,
-            size: 40,
+            size: 24,
             color: Theme.of(context).colorScheme.error,
           ),
           const SizedBox(height: 12),
@@ -360,7 +361,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           ],
           if (profile.bio.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(profile.bio, style: Theme.of(context).textTheme.bodyMedium),
+            Text(profile.bio, style: AtryumTypography.reading(14)),
           ],
           const SizedBox(height: 20),
           Wrap(

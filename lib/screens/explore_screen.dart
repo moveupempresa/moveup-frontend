@@ -1,3 +1,4 @@
+import '../widgets/atryum_spark.dart';
 import '../constants/atryum_typography.dart';
 import 'dart:async';
 
@@ -1011,7 +1012,8 @@ class ExploreScreenState extends State<ExploreScreen> {
         _buildEventSection(
           'Castings y audiciones',
           sections.castings,
-          emptyMessage: 'Todavía no hay castings ni audiciones publicados',
+          emptyMessage: 'Nuevas oportunidades próximamente',
+          showSpark: true,
         ),
         _buildProfileSection(
           'Perfiles populares',
@@ -1036,17 +1038,24 @@ class ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _buildSectionEmptyMessage(String message) {
+  Widget _buildSectionEmptyMessage(String message, {bool showSpark = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AtryumStyle.inset,
         vertical: 8,
       ),
-      child: Text(
-        message,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: AtryumStyle(context).secondary),
+      child: Row(
+        children: [
+          if (showSpark) ...[const AtryumSpark(), const SizedBox(width: 12)],
+          Expanded(
+            child: Text(
+              message,
+              style: AtryumTypography.reading(
+                14,
+              ).copyWith(color: AtryumStyle(context).secondary),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1055,6 +1064,7 @@ class ExploreScreenState extends State<ExploreScreen> {
     String title,
     List<Event> events, {
     required String emptyMessage,
+    bool showSpark = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -1075,7 +1085,7 @@ class ExploreScreenState extends State<ExploreScreen> {
           ),
           const SizedBox(height: 8),
           if (events.isEmpty)
-            _buildSectionEmptyMessage(emptyMessage)
+            _buildSectionEmptyMessage(emptyMessage, showSpark: showSpark)
           else
             SizedBox(
               height: EventMiniCard.height(context),

@@ -18,24 +18,26 @@ class AtryumExploreLogo extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          height: 36,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          width: 58,
+          height: 58 * 672 / 864,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
               Image.asset(
-                'assets/atryum/symbol.png',
-                width: 49.4,
-                height: 34.2,
+                'assets/atryum/explore-lockup.png',
                 color: AtryumStyle(context).ink,
                 excludeFromSemantics: true,
               ),
-              const SizedBox(width: 4),
-              Image.asset(
-                'assets/atryum/wordmark-original.png',
-                width: 112,
-                height: 28,
-                color: AtryumStyle.ember,
-                excludeFromSemantics: true,
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 58 * 418 / 864,
+                height: 58 * 252 / 864,
+                child: Image.asset(
+                  'assets/atryum/wordmark-lowercase.png',
+                  color: AtryumStyle.ember,
+                  excludeFromSemantics: true,
+                ),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import '../constants/atryum_style.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -127,7 +128,10 @@ class ContactMethodsRow extends StatelessWidget {
       ),
   ];
 
-  Future<void> _showSheet(BuildContext context, List<(IconData, String, Uri)> entries) async {
+  Future<void> _showSheet(
+    BuildContext context,
+    List<(IconData, String, Uri)> entries,
+  ) async {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -157,7 +161,8 @@ class ContactMethodsRow extends StatelessWidget {
     if (entries.isEmpty) return const SizedBox.shrink();
 
     if (asButton) {
-      return OutlinedButton.icon(
+      return TextButton.icon(
+        style: AtryumStyle.profileAction(context),
         onPressed: () => _showSheet(context, entries),
         icon: const Icon(Icons.mail_outline, size: 18),
         label: const Text('Contacto'),

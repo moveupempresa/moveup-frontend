@@ -2195,6 +2195,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
             const SizedBox(height: 8),
             TextFormField(
               controller: _descriptionController,
+              style: AtryumTypography.reading(16),
               maxLines: 5,
               decoration: const InputDecoration(
                 hintText: 'Describe el evento...',
@@ -2638,12 +2639,12 @@ class _InfoSection extends StatelessWidget {
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 6),
-        Text(body, style: Theme.of(context).textTheme.bodyMedium),
+        Text(body, style: AtryumTypography.reading(14)),
         if (example != null) ...[
           const SizedBox(height: 8),
           Text(
             example!,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            style: AtryumTypography.reading(12).copyWith(
               fontStyle: FontStyle.italic,
               color: Theme.of(context).colorScheme.outline,
             ),
