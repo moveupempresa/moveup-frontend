@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'atryum_typography.dart';
 
 /// Shared typography, colors and Material components for both appearances.
 class AtryumStyle {
@@ -60,23 +61,12 @@ class AtryumStyle {
   Color get stroke => dark ? const Color(0x88f1f1f1) : const Color(0x81343434);
   Color get surface => dark ? const Color(0xff101010) : platinum;
 
-  static const family = 'InterTight';
-
-  static TextStyle display(
-    double size, {
-    Color? color,
-    bool heavy = false,
-    double? spacing,
-  }) => TextStyle(
-    fontFamily: family,
-    fontWeight: heavy ? FontWeight.w800 : FontWeight.w700,
-    fontSize: size,
-    height: 1.14,
-    letterSpacing: spacing ?? -size * .035,
-    color: color,
-  );
-
   static ThemeData theme(Brightness brightness) {
+    TextStyle heading(double size, {bool heavy = false, Color? color}) =>
+        AtryumTypography.heading(size, heavy: heavy).copyWith(color: color);
+    final body = AtryumTypography.body;
+    TextStyle control(double size, {Color? color}) =>
+        AtryumTypography.control(size).copyWith(color: color);
     final style = AtryumStyle._(brightness == Brightness.dark);
     final scheme = ColorScheme.fromSeed(
       seedColor: blue,
@@ -103,25 +93,25 @@ class AtryumStyle {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: brightness,
-      fontFamily: family,
+      fontFamily: AtryumTypography.family,
     );
     final text = base.textTheme
         .copyWith(
-          displayLarge: display(54, heavy: true),
-          displayMedium: display(44, heavy: true),
-          displaySmall: display(36, heavy: true),
-          headlineLarge: display(32, heavy: true),
-          headlineMedium: display(27, heavy: true),
-          headlineSmall: display(23, heavy: true),
-          titleLarge: display(21, heavy: true),
-          titleMedium: display(17),
-          titleSmall: display(15),
-          bodyLarge: _body(16),
-          bodyMedium: _body(14),
-          bodySmall: _body(12),
-          labelLarge: display(14, spacing: -.25),
-          labelMedium: display(12, spacing: -.2),
-          labelSmall: display(11, spacing: -.1),
+          displayLarge: heading(54, heavy: true),
+          displayMedium: heading(44, heavy: true),
+          displaySmall: heading(36, heavy: true),
+          headlineLarge: heading(32, heavy: true),
+          headlineMedium: heading(27, heavy: true),
+          headlineSmall: AtryumTypography.sectionTitle,
+          titleLarge: heading(21, heavy: true),
+          titleMedium: heading(17),
+          titleSmall: heading(15),
+          bodyLarge: body(16),
+          bodyMedium: body(14),
+          bodySmall: body(12),
+          labelLarge: control(14),
+          labelMedium: control(12),
+          labelSmall: control(11),
         )
         .apply(bodyColor: style.ink, displayColor: style.ink);
     final border = OutlineInputBorder(
@@ -145,7 +135,7 @@ class AtryumStyle {
       minimumSize: const Size(64, 46),
       backgroundColor: blue,
       foregroundColor: white,
-      textStyle: display(15, spacing: -.25),
+      textStyle: control(15),
       shape: const StadiumBorder(),
     );
     return base.copyWith(
@@ -159,7 +149,7 @@ class AtryumStyle {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: display(23, heavy: true, color: style.ink),
+        titleTextStyle: heading(23, heavy: true, color: style.ink),
         iconTheme: IconThemeData(color: style.ink, size: 23),
         actionsIconTheme: IconThemeData(color: style.ink, size: 23),
       ),
@@ -189,8 +179,8 @@ class AtryumStyle {
         focusedErrorBorder: border.copyWith(
           borderSide: BorderSide(color: scheme.error, width: 1.6),
         ),
-        labelStyle: _body(15).copyWith(color: style.secondary),
-        hintStyle: _body(15).copyWith(color: style.secondary),
+        labelStyle: body(15).copyWith(color: style.secondary),
+        hintStyle: body(15).copyWith(color: style.secondary),
         prefixIconColor: style.ink,
         suffixIconColor: style.ink,
         contentPadding: const EdgeInsets.symmetric(
@@ -203,9 +193,7 @@ class AtryumStyle {
         backgroundColor: style.matte,
         selectedColor: blue,
         checkmarkColor: white,
-        labelStyle: display(
-          13,
-          spacing: -.2,
+        labelStyle: AtryumTypography.filter(13).copyWith(
           color: WidgetStateColor.resolveWith(
             (states) => activeText.resolve(states) ?? style.secondary,
           ),
@@ -229,13 +217,13 @@ class AtryumStyle {
           foregroundColor: style.ink,
           backgroundColor: style.matte,
           side: pill.side,
-          textStyle: display(14, spacing: -.25),
+          textStyle: control(14),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
-          textStyle: display(14, spacing: -.2),
+          textStyle: control(14),
         ),
       ),
       toggleButtonsTheme: ToggleButtonsThemeData(
@@ -248,7 +236,7 @@ class AtryumStyle {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          textStyle: WidgetStatePropertyAll(display(13, spacing: -.35)),
+          textStyle: WidgetStatePropertyAll(control(13)),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 8, vertical: 9),
           ),
@@ -262,8 +250,8 @@ class AtryumStyle {
         indicatorSize: TabBarIndicatorSize.tab,
         labelColor: white,
         unselectedLabelColor: style.ink,
-        labelStyle: display(14, spacing: -.25),
-        unselectedLabelStyle: display(14, spacing: -.25),
+        labelStyle: control(14),
+        unselectedLabelStyle: control(14),
         splashBorderRadius: capsule,
         indicator: const BoxDecoration(
           gradient: selection,
@@ -311,12 +299,4 @@ class AtryumStyle {
   }
 
   Color get panel => dark ? const Color(0xff202020) : const Color(0xfffafafa);
-
-  static TextStyle _body(double size) => TextStyle(
-    fontFamily: family,
-    fontSize: size,
-    height: 1.34,
-    letterSpacing: -.15,
-    fontWeight: FontWeight.w500,
-  );
 }

@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -802,9 +803,9 @@ class CalendarioTabState extends State<CalendarioTab> {
                   item.event.title,
                   maxLines: height > 40 ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: blockTextColor(item)),
+                  style: AtryumTypography.eventTitle(
+                    15,
+                  ).copyWith(color: blockTextColor(item)),
                 ),
               ),
             ),

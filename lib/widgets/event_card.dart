@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/atryum_typography.dart';
 import 'atryum_card.dart';
 import 'atryum_controls.dart';
 
@@ -97,8 +98,9 @@ class EventCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           event.title,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: isPast ? greyColor : null),
+                          style: AtryumTypography.eventTitle(
+                            15,
+                          ).copyWith(color: isPast ? greyColor : null),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -120,9 +122,12 @@ class EventCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         _eventDate(),
-                        style: Theme.of(
+                        style: AtryumTypography.numeric(
                           context,
-                        ).textTheme.bodySmall?.copyWith(color: greyColor),
+                          Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: greyColor),
+                        ),
                       ),
                     ],
                   ),

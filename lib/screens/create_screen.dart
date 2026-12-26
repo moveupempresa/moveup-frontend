@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
@@ -182,11 +183,10 @@ class _CreateScreenState extends State<CreateScreen> {
                               Expanded(
                                 child: Text(
                                   'Evento',
-                                  style: AtryumStyle.display(
+                                  style: AtryumTypography.heading(
                                     30,
                                     heavy: true,
-                                    color: ink,
-                                  ),
+                                  ).copyWith(color: ink),
                                 ),
                               ),
                               Icon(Icons.arrow_forward_rounded, color: ink),

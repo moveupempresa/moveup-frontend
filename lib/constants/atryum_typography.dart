@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+
+abstract final class AtryumTypography {
+  static const family = 'InstrumentSans';
+
+  static double _size(double base, double factor) =>
+      base <= 12 ? base : (base * factor).clamp(12.0, base);
+
+  static TextStyle _style(
+    double size,
+    FontWeight weight,
+    double height,
+    double tracking,
+  ) => TextStyle(
+    fontFamily: family,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: tracking,
+    fontVariations: [FontVariation.weight(weight.value.toDouble())],
+  );
+  static TextStyle heading(double base, {bool heavy = false}) {
+    final size = _size(base, .75);
+    return _style(
+      size,
+      heavy ? FontWeight.w600 : FontWeight.w500,
+      1.24,
+      -size * .005,
+    );
+  }
+
+  static TextStyle get sectionTitle => heading(26, heavy: true);
+  static TextStyle get screenTitle =>
+      _style(20.8, FontWeight.w600, 1.20, -.208);
+  static TextStyle eventTitle(double base) =>
+      _style(base * .85, FontWeight.w600, 1.20, -base * .01);
+  static TextStyle body(double base) =>
+      _style(_size(base, .90), FontWeight.w400, 1.46, .035);
+  static TextStyle control(double base) =>
+      _style(_size(base, .90), FontWeight.w500, 1.18, .03);
+  static TextStyle filter(double base) =>
+      _style(_size(base, .875), FontWeight.w500, 1.18, .06);
+  static TextStyle get navigation => _style(10.8, FontWeight.w500, 1.18, .06);
+  static TextStyle numeric(BuildContext context, TextStyle? base) =>
+      (base ?? Theme.of(context).textTheme.bodyMedium!).copyWith(
+        fontFamily: family,
+        fontWeight: FontWeight.w500,
+        fontVariations: const [FontVariation.weight(500)],
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+}

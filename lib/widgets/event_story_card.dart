@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import 'atryum_controls.dart';
 import '../constants/atryum_style.dart';
@@ -85,13 +86,9 @@ class EventStoryCard extends StatelessWidget {
                   event.title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: AtryumStyle.family,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 26,
-                    height: 1.15,
-                  ),
+                  style: AtryumTypography.eventTitle(
+                    26,
+                  ).copyWith(color: Colors.white),
                 ),
                 const SizedBox(height: 12),
                 if (_dateLabel.isNotEmpty)
@@ -126,7 +123,7 @@ class _InfoRow extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white70, fontSize: 13),
+              style: AtryumTypography.body(13).copyWith(color: Colors.white70),
             ),
           ),
         ],

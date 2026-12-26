@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import 'atryum_card.dart';
 import 'atryum_cover_art.dart';
@@ -110,7 +111,7 @@ class CancelledReservationCard extends StatelessWidget {
                   children: [
                     Text(
                       cancellation.eventTitle,
-                      style: Theme.of(context).textTheme.titleSmall,
+                      style: AtryumTypography.eventTitle(15),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

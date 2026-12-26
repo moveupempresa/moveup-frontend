@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/atryum_typography.dart';
 import 'atryum_card.dart';
 import 'atryum_controls.dart';
 
@@ -10,14 +11,8 @@ import 'finished_badge.dart';
 class EventMiniCard extends StatelessWidget {
   final Event event;
   final VoidCallback onTap;
-  final bool wide;
 
-  const EventMiniCard({
-    super.key,
-    required this.event,
-    required this.onTap,
-    this.wide = false,
-  });
+  const EventMiniCard({super.key, required this.event, required this.onTap});
 
   static double height(BuildContext context) =>
       115 + MediaQuery.textScalerOf(context).scale(86);
@@ -40,12 +35,7 @@ class EventMiniCard extends StatelessWidget {
         ? (event.isPast ? AtryumStyle.graphite : AtryumStyle.black)
         : (event.isPast ? AtryumStyle.silver : AtryumStyle.white);
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final width = wide
-        ? (screenWidth -
-                  2 * AtryumStyle.inset -
-                  MediaQuery.paddingOf(context).horizontal)
-              .clamp(150.0, 490.0)
-        : (screenWidth * .405).clamp(150.0, 205.0);
+    final width = (screenWidth * .405).clamp(150.0, 205.0);
     final outline = RoundedRectangleBorder(borderRadius: AtryumStyle.poster);
     final card = Material(
       color: AtryumStyle.graphite,
@@ -96,11 +86,9 @@ class EventMiniCard extends StatelessWidget {
               children: [
                 Text(
                   event.title,
-                  style: AtryumStyle.display(
-                    wide ? 22 : 17,
-                    heavy: true,
-                    color: foreground,
-                  ),
+                  style: AtryumTypography.eventTitle(
+                    17,
+                  ).copyWith(color: foreground),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -109,9 +97,14 @@ class EventMiniCard extends StatelessWidget {
                   const FinishedBadge(),
                 ],
                 if (date != null)
-                  _detail(Icons.calendar_today_outlined, date, foreground),
+                  _detail(
+                    context,
+                    Icons.calendar_today_outlined,
+                    date,
+                    foreground,
+                  ),
                 if (place.isNotEmpty)
-                  _detail(Icons.place_outlined, place, foreground),
+                  _detail(context, Icons.place_outlined, place, foreground),
               ],
             ),
           ),
@@ -128,7 +121,12 @@ class EventMiniCard extends StatelessWidget {
     );
   }
 
-  Widget _detail(IconData icon, String label, Color color) => Padding(
+  Widget _detail(
+    BuildContext context,
+    IconData icon,
+    String label,
+    Color color,
+  ) => Padding(
     padding: const EdgeInsets.only(top: 6),
     child: Row(
       children: [
@@ -139,11 +137,12 @@ class EventMiniCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            style: icon == Icons.calendar_today_outlined
+                ? AtryumTypography.numeric(
+                    context,
+                    AtryumTypography.body(12).copyWith(color: color),
+                  )
+                : AtryumTypography.body(12).copyWith(color: color),
           ),
         ),
       ],

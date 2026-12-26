@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/atryum_typography.dart';
 import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 import 'package:flutter/services.dart';
@@ -345,9 +346,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     Expanded(
                       child: Text(
                         event.title,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AtryumTypography.eventTitle(21),
                       ),
                     ),
                     IconButton(
@@ -822,7 +821,10 @@ class _SessionCardState extends State<_SessionCard> {
                 const SizedBox(width: 6),
                 Text(
                   formatSessionDate(start),
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: AtryumTypography.numeric(
+                    context,
+                    Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),
@@ -833,7 +835,10 @@ class _SessionCardState extends State<_SessionCard> {
                 const SizedBox(width: 6),
                 Text(
                   '${formatSessionTime(start)} – ${formatSessionTime(end)}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: AtryumTypography.numeric(
+                    context,
+                    Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),
@@ -1028,7 +1033,10 @@ class _PackCardState extends State<_PackCard> {
                     const SizedBox(width: 6),
                     Text(
                       priceLabel,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: AtryumTypography.numeric(
+                        context,
+                        Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
                   ],
                 ),
@@ -1223,8 +1231,11 @@ class _PackCardState extends State<_PackCard> {
                       const SizedBox(height: 4),
                       Text(
                         priceLabel,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: onCardColor.withValues(alpha: 0.85),
+                        style: AtryumTypography.numeric(
+                          context,
+                          Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: onCardColor.withValues(alpha: 0.85),
+                          ),
                         ),
                       ),
                     ],

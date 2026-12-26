@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -519,7 +520,7 @@ class ExploreScreenState extends State<ExploreScreen> {
                     children: [
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 48),
-                        child: AtryumLogo(),
+                        child: AtryumExploreLogo(),
                       ),
                       Align(
                         alignment: Alignment.centerRight,
@@ -763,10 +764,9 @@ class ExploreScreenState extends State<ExploreScreen> {
                           children: [
                             Text(
                               _filterLabel(key),
-                              style: AtryumStyle.display(
+                              style: AtryumTypography.filter(
                                 compact ? 11.5 : 13,
-                                color: color,
-                              ),
+                              ).copyWith(color: color),
                             ),
                             const SizedBox(width: 3),
                             Icon(
@@ -1067,11 +1067,8 @@ class ExploreScreenState extends State<ExploreScreen> {
               header: true,
               child: Text(
                 title,
-                style: AtryumStyle.display(
-                  26,
-                  heavy: true,
+                style: AtryumTypography.sectionTitle.copyWith(
                   color: AtryumStyle(context).ink,
-                  spacing: -1.05,
                 ),
               ),
             ),
@@ -1094,7 +1091,6 @@ class ExploreScreenState extends State<ExploreScreen> {
                   final event = events[index];
                   return EventMiniCard(
                     event: event,
-                    wide: events.length == 1,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => EventDetailScreen(
@@ -1129,11 +1125,8 @@ class ExploreScreenState extends State<ExploreScreen> {
               header: true,
               child: Text(
                 title,
-                style: AtryumStyle.display(
-                  26,
-                  heavy: true,
+                style: AtryumTypography.sectionTitle.copyWith(
                   color: AtryumStyle(context).ink,
-                  spacing: -1.05,
                 ),
               ),
             ),

@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import 'atryum_card.dart';
 
@@ -5,6 +6,44 @@ import '../constants/atryum_style.dart';
 import 'atryum_backdrop.dart';
 import 'atryum_cover_art.dart';
 import 'atryum_glass.dart';
+
+class AtryumExploreLogo extends StatelessWidget {
+  const AtryumExploreLogo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Atryum',
+      header: true,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          height: 36,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/atryum/symbol.png',
+                width: 49.4,
+                height: 34.2,
+                color: AtryumStyle(context).ink,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(width: 4),
+              Image.asset(
+                'assets/atryum/wordmark-original.png',
+                width: 112,
+                height: 28,
+                color: AtryumStyle.ember,
+                excludeFromSemantics: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class AtryumLogo extends StatelessWidget {
   const AtryumLogo({super.key});
@@ -93,7 +132,11 @@ class AtryumTabs extends StatelessWidget {
     final color = selected ? AtryumStyle.white : glass.style.ink;
     final label = Text(
       item.label,
-      style: AtryumStyle.display(floating ? 12 : 15, color: color),
+      style:
+          (floating
+                  ? AtryumTypography.navigation
+                  : AtryumTypography.control(15))
+              .copyWith(color: color),
       maxLines: 1,
     );
     final icon = Icon(item.icon, size: floating ? 23 : 20, color: color);
@@ -242,26 +285,28 @@ class AtryumTitle extends StatelessWidget {
   const AtryumTitle(this.text, {super.key});
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Image.asset(
-        'assets/atryum/symbol.png',
-        width: 35,
-        height: 28,
-        color: AtryumStyle(context).ink,
-        excludeFromSemantics: true,
-      ),
-      const SizedBox(width: 8),
-      Flexible(
-        child: Text(
-          text,
-          style: AtryumStyle.display(26, heavy: true),
-          overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/atryum/symbol.png',
+          width: 40.25,
+          height: 32.2,
+          color: AtryumStyle(context).ink,
+          excludeFromSemantics: true,
         ),
-      ),
-    ],
-  );
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            text,
+            style: AtryumTypography.screenTitle,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A single glass surface for related settings. ListTile and its ink
@@ -355,7 +400,7 @@ class AtryumTabStrip extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final glass = AtryumGlass(context);
     final style = glass.style;
-    final label = AtryumStyle.display(tabs.length > 2 ? 13 : 14, spacing: -.25);
+    final label = AtryumTypography.control(tabs.length > 2 ? 13 : 14);
     final strip = Container(
       height: preferredSize.height - 8,
       padding: const EdgeInsets.all(2),

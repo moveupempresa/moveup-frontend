@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../constants/atryum_typography.dart';
 import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1060,6 +1061,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       Expanded(
                         child: TextField(
                           controller: priceCtrl,
+                          style: AtryumTypography.numeric(ctx, null),
                           decoration: const InputDecoration(
                             labelText: 'Precio',
                           ),

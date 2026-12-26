@@ -1,3 +1,4 @@
+import '../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import 'atryum_card.dart';
 import 'atryum_cover_art.dart';
@@ -118,8 +119,9 @@ class ReservationCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             event.title,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(color: isPast ? greyColor : null),
+                            style: AtryumTypography.eventTitle(
+                              15,
+                            ).copyWith(color: isPast ? greyColor : null),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
