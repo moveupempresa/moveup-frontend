@@ -1,4 +1,3 @@
-import '../widgets/atryum_spark.dart';
 import '../constants/atryum_typography.dart';
 import 'dart:async';
 
@@ -1013,7 +1012,6 @@ class ExploreScreenState extends State<ExploreScreen> {
           'Castings y audiciones',
           sections.castings,
           emptyMessage: 'Nuevas oportunidades próximamente',
-          showSpark: true,
         ),
         _buildProfileSection(
           'Perfiles populares',
@@ -1038,7 +1036,7 @@ class ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _buildSectionEmptyMessage(String message, {bool showSpark = false}) {
+  Widget _buildSectionEmptyMessage(String message) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AtryumStyle.inset,
@@ -1046,7 +1044,6 @@ class ExploreScreenState extends State<ExploreScreen> {
       ),
       child: Row(
         children: [
-          if (showSpark) ...[const AtryumSpark(), const SizedBox(width: 12)],
           Expanded(
             child: Text(
               message,
@@ -1064,7 +1061,6 @@ class ExploreScreenState extends State<ExploreScreen> {
     String title,
     List<Event> events, {
     required String emptyMessage,
-    bool showSpark = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -1085,7 +1081,7 @@ class ExploreScreenState extends State<ExploreScreen> {
           ),
           const SizedBox(height: 8),
           if (events.isEmpty)
-            _buildSectionEmptyMessage(emptyMessage, showSpark: showSpark)
+            _buildSectionEmptyMessage(emptyMessage)
           else
             SizedBox(
               height: EventMiniCard.height(context),

@@ -15,7 +15,13 @@ class CreateScreen extends StatefulWidget {
   final User user;
   final String token;
 
-  const CreateScreen({super.key, required this.user, required this.token});
+  final ValueChanged<User>? onPlanChanged;
+  const CreateScreen({
+    super.key,
+    required this.user,
+    required this.token,
+    this.onPlanChanged,
+  });
 
   @override
   State<CreateScreen> createState() => _CreateScreenState();
@@ -47,6 +53,16 @@ class _CreateScreenState extends State<CreateScreen> {
     super.initState();
     _user = widget.user;
     if (_isPro) _loadTemplates();
+  }
+
+  @override
+  void didUpdateWidget(CreateScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.user.subscriptionPlan != oldWidget.user.subscriptionPlan &&
+        widget.user.subscriptionPlan != _user.subscriptionPlan) {
+      _user = widget.user;
+      if (_isPro) _loadTemplates();
+    }
   }
 
   bool get _isPro => _user.subscriptionPlan == SubscriptionPlan.pro;
@@ -131,7 +147,10 @@ class _CreateScreenState extends State<CreateScreen> {
         ),
       ),
     );
-    if (updated != null) setState(() => _user = updated);
+    if (!mounted || updated == null) return;
+    setState(() => _user = updated);
+    widget.onPlanChanged?.call(updated);
+    if (_isPro) _loadTemplates();
   }
 
   @override

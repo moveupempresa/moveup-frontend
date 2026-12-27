@@ -24,6 +24,7 @@ class MySpaceScreen extends StatefulWidget {
   final String token;
   final String currentUserId;
   final bool isPro;
+  final ValueChanged<User>? onPlanChanged;
   final bool hasUnreadNotifications;
   final VoidCallback onNotificationsTap;
 
@@ -32,6 +33,7 @@ class MySpaceScreen extends StatefulWidget {
     required this.token,
     required this.currentUserId,
     required this.isPro,
+    this.onPlanChanged,
     required this.hasUnreadNotifications,
     required this.onNotificationsTap,
   });
@@ -68,6 +70,15 @@ class MySpaceScreenState extends State<MySpaceScreen> {
     _loadSavedEvents();
     _loadReservations();
     _loadCancelledReservations();
+  }
+
+  @override
+  void didUpdateWidget(MySpaceScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPro != oldWidget.isPro && _isPro != widget.isPro) {
+      _isPro = widget.isPro;
+      if (_isPro) _loadEvents();
+    }
   }
 
   void refreshMySpace() {
@@ -239,12 +250,13 @@ class MySpaceScreenState extends State<MySpaceScreen> {
                           ),
                         ),
                       );
-                      if (updatedUser != null) {
+                      if (mounted && updatedUser != null) {
                         setState(
                           () => _isPro =
                               updatedUser.subscriptionPlan ==
                               SubscriptionPlan.pro,
                         );
+                        widget.onPlanChanged?.call(updatedUser);
                         if (_isPro) _loadEvents();
                       }
                     },

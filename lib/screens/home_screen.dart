@@ -36,6 +36,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late User _user = widget.user;
+
+  void _updatePlan(User user) => setState(() => _user = user);
+
   int _selectedIndex = 0;
   final _profileKey = GlobalKey<ProfileScreenState>();
   final _exploreKey = GlobalKey<ExploreScreenState>();
@@ -208,18 +212,24 @@ class _HomeScreenState extends State<HomeScreen> {
         hasUnreadNotifications: _hasUnreadNotifications,
         onNotificationsTap: _openNotifications,
       ),
-      CreateScreen(user: widget.user, token: widget.token),
+      CreateScreen(
+        user: _user,
+        token: widget.token,
+        onPlanChanged: _updatePlan,
+      ),
       MySpaceScreen(
         key: _mySpaceKey,
         token: widget.token,
         currentUserId: widget.user.id,
-        isPro: widget.user.subscriptionPlan == SubscriptionPlan.pro,
+        isPro: _user.subscriptionPlan == SubscriptionPlan.pro,
+        onPlanChanged: _updatePlan,
         hasUnreadNotifications: _hasUnreadNotifications,
         onNotificationsTap: _openNotifications,
       ),
       ProfileScreen(
         key: _profileKey,
-        user: widget.user,
+        user: _user,
+        onPlanChanged: _updatePlan,
         profile: widget.profile,
         token: widget.token,
         hasUnreadNotifications: _hasUnreadNotifications,

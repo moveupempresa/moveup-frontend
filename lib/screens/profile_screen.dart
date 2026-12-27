@@ -26,6 +26,7 @@ import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final User user;
+  final ValueChanged<User>? onPlanChanged;
   final Profile profile;
   final String token;
   final bool hasUnreadNotifications;
@@ -34,6 +35,7 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
     required this.user,
+    this.onPlanChanged,
     required this.profile,
     required this.token,
     required this.hasUnreadNotifications,
@@ -119,6 +121,16 @@ class ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.user.subscriptionPlan != oldWidget.user.subscriptionPlan &&
+        widget.user.subscriptionPlan != _user.subscriptionPlan) {
+      _user = widget.user;
+      refreshEvents();
+    }
+  }
+
   void refreshEvents() {
     if (_user.subscriptionPlan == SubscriptionPlan.pro) _loadEvents();
   }
@@ -161,13 +173,20 @@ class ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               );
-              if (result != null) {
+              if (mounted && result != null) {
                 final (updatedUser, updatedProfile) =
                     result as (User?, Profile?);
+                final planChanged =
+                    updatedUser != null &&
+                    updatedUser.subscriptionPlan != _user.subscriptionPlan;
                 setState(() {
                   if (updatedUser != null) _user = updatedUser;
                   if (updatedProfile != null) _profile = updatedProfile;
                 });
+                if (updatedUser != null && planChanged) {
+                  widget.onPlanChanged?.call(updatedUser);
+                  refreshEvents();
+                }
               }
             },
           ),
@@ -228,8 +247,19 @@ class ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
+                    Text.rich(
+                      TextSpan(
+                        text: name,
+                        children: [
+                          if (_user.subscriptionPlan == SubscriptionPlan.pro)
+                            TextSpan(
+                              text: '\u00a0\u00a0PRO',
+                              style: AtryumTypography.control(11).copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                        ],
+                      ),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -511,8 +541,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     );
-                    if (updatedUser != null) {
+                    if (mounted && updatedUser != null) {
                       setState(() => _user = updatedUser);
+                      widget.onPlanChanged?.call(updatedUser);
                       _loadEvents();
                     }
                   },
