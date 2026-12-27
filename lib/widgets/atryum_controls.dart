@@ -8,7 +8,9 @@ import 'atryum_cover_art.dart';
 import 'atryum_glass.dart';
 
 class AtryumExploreLogo extends StatelessWidget {
-  const AtryumExploreLogo({super.key});
+  const AtryumExploreLogo({super.key, this.width = 58});
+
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +20,8 @@ class AtryumExploreLogo extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: SizedBox(
-          width: 58,
-          height: 58 * 672 / 864,
+          width: width,
+          height: width * 672 / 864,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -31,8 +33,8 @@ class AtryumExploreLogo extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                top: 58 * 418 / 864,
-                height: 58 * 252 / 864,
+                top: width * 418 / 864,
+                height: width * 252 / 864,
                 child: Image.asset(
                   'assets/atryum/wordmark-lowercase.png',
                   color: AtryumStyle.ember,
