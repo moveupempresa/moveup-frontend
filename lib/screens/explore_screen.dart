@@ -1,3 +1,4 @@
+import '../widgets/atryum_satin_field.dart';
 import '../constants/atryum_typography.dart';
 import 'dart:async';
 
@@ -587,42 +588,50 @@ class ExploreScreenState extends State<ExploreScreen> {
 
   Widget _buildSearch(bool eventsMode) {
     final controller = eventsMode ? _searchController : _userSearchController;
-    return TextField(
-      key: ValueKey(_mode),
-      controller: controller,
-      decoration: InputDecoration(
-        hintText: eventsMode ? 'Buscar eventos por nombre' : 'Buscar usuarios',
-        hintMaxLines: 1,
-        prefixIcon: eventsMode
-            ? IconButton(
-                icon: const Icon(Icons.search),
-                tooltip: 'Buscar',
-                onPressed: () => _submitSearch(controller.text),
-              )
-            : const Icon(Icons.search),
-        suffixIcon: controller.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Borrar búsqueda',
-                icon: const Icon(Icons.close),
-                onPressed: eventsMode
-                    ? _clearTitleSearch
-                    : () {
-                        controller.clear();
-                        _onUserSearchChanged('');
-                      },
-              ),
-        isDense: true,
+    return AtryumSatinField(
+      child: TextField(
+        key: ValueKey(_mode),
+        controller: controller,
+        decoration: InputDecoration(
+          hintText: eventsMode
+              ? 'Buscar eventos por nombre'
+              : 'Buscar usuarios',
+          hintMaxLines: 1,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          prefixIcon: eventsMode
+              ? IconButton(
+                  icon: const Icon(Icons.search),
+                  tooltip: 'Buscar',
+                  onPressed: () => _submitSearch(controller.text),
+                )
+              : const Icon(Icons.search),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Borrar búsqueda',
+                  icon: const Icon(Icons.close),
+                  onPressed: eventsMode
+                      ? _clearTitleSearch
+                      : () {
+                          controller.clear();
+                          _onUserSearchChanged('');
+                        },
+                ),
+          isDense: true,
+        ),
+        textCapitalization: eventsMode
+            ? TextCapitalization.words
+            : TextCapitalization.none,
+        textInputAction: TextInputAction.search,
+        onChanged: (value) {
+          setState(() {});
+          if (!eventsMode) _onUserSearchChanged(value);
+        },
+        onSubmitted: eventsMode ? _submitSearch : null,
       ),
-      textCapitalization: eventsMode
-          ? TextCapitalization.words
-          : TextCapitalization.none,
-      textInputAction: TextInputAction.search,
-      onChanged: (value) {
-        setState(() {});
-        if (!eventsMode) _onUserSearchChanged(value);
-      },
-      onSubmitted: eventsMode ? _submitSearch : null,
     );
   }
 
@@ -732,58 +741,61 @@ class ExploreScreenState extends State<ExploreScreen> {
   Widget _buildFilterCarousel(BuildContext context) {
     final glass = AtryumGlass(context);
     final compact = MediaQuery.sizeOf(context).width < 370;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AtryumStyle.inset),
-      child: Row(
-        children: [
-          for (final key in _carouselKeys) ...[
-            if (key != _carouselKeys.first)
-              SizedBox(width: compact ? 3 : AtryumStyle.gap),
-            Builder(
-              builder: (context) {
-                final applied = _filterValue(key) != null;
-                final selected = _expandedPicker == key || applied;
-                final color = selected ? AtryumStyle.white : glass.style.ink;
-                return Semantics(
-                  selected: selected,
-                  button: true,
-                  child: InkWell(
-                    borderRadius: AtryumStyle.capsule,
-                    onTap: () => _onFilterChipTapped(key),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 34),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: compact ? 4 : 8,
-                          vertical: 6,
-                        ),
-                        decoration: glass.surface(selected: selected),
-                        child: Row(
-                          children: [
-                            Text(
-                              _filterLabel(key),
-                              style: AtryumTypography.filter(
-                                compact ? 11.5 : 13,
-                              ).copyWith(color: color),
-                            ),
-                            const SizedBox(width: 3),
-                            Icon(
-                              applied ? Icons.check : Icons.keyboard_arrow_down,
-                              size: compact ? 13 : 15,
-                              color: color,
-                            ),
-                          ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final key in _carouselKeys) ...[
+              if (key != _carouselKeys.first) SizedBox(width: compact ? 3 : 5),
+              Builder(
+                builder: (context) {
+                  final applied = _filterValue(key) != null;
+                  final selected = _expandedPicker == key || applied;
+                  final color = selected ? AtryumStyle.white : glass.style.ink;
+                  return Semantics(
+                    selected: selected,
+                    button: true,
+                    child: InkWell(
+                      borderRadius: AtryumStyle.capsule,
+                      onTap: () => _onFilterChipTapped(key),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 34),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 4 : 6,
+                            vertical: 6,
+                          ),
+                          decoration: glass.surface(selected: selected),
+                          child: Row(
+                            children: [
+                              Text(
+                                _filterLabel(key),
+                                style: AtryumTypography.filter(
+                                  compact ? 11.5 : 13,
+                                ).copyWith(color: color),
+                              ),
+                              const SizedBox(width: 3),
+                              Icon(
+                                applied
+                                    ? Icons.check
+                                    : Icons.keyboard_arrow_down,
+                                size: compact ? 13 : 15,
+                                color: color,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

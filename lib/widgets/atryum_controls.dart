@@ -27,7 +27,7 @@ class AtryumExploreLogo extends StatelessWidget {
             children: [
               Image.asset(
                 'assets/atryum/explore-lockup.png',
-                color: AtryumStyle(context).ink,
+                color: AtryumStyle.ember,
                 excludeFromSemantics: true,
               ),
               Positioned(
@@ -37,7 +37,7 @@ class AtryumExploreLogo extends StatelessWidget {
                 height: width * 252 / 864,
                 child: Image.asset(
                   'assets/atryum/wordmark-lowercase.png',
-                  color: AtryumStyle.ember,
+                  color: AtryumStyle(context).ink,
                   excludeFromSemantics: true,
                 ),
               ),
@@ -66,7 +66,7 @@ class AtryumLogo extends StatelessWidget {
               'assets/atryum/symbol.png',
               width: 52,
               height: 36,
-              color: AtryumStyle(context).ink,
+              color: AtryumStyle.ember,
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 4),
@@ -74,7 +74,7 @@ class AtryumLogo extends StatelessWidget {
               'assets/atryum/wordmark.png',
               width: 140,
               height: 26,
-              color: AtryumStyle.ember,
+              color: AtryumStyle(context).ink,
               excludeFromSemantics: true,
             ),
           ],
@@ -269,17 +269,20 @@ class AtryumScaffold extends StatelessWidget {
 
 class AtryumActionIcon extends StatelessWidget {
   final IconData icon;
-  const AtryumActionIcon(this.icon, {super.key});
+  final bool liquidGlass;
+  const AtryumActionIcon(this.icon, {super.key, this.liquidGlass = false});
 
   @override
   Widget build(BuildContext context) => Container(
     width: 40,
     height: 40,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: AtryumStyle.selection,
-      border: Border.all(color: AtryumStyle.rim),
-    ),
+    decoration: liquidGlass
+        ? AtryumGlass(context).surface(selected: true)
+        : BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AtryumStyle.selection,
+            border: Border.all(color: AtryumStyle.rim),
+          ),
     child: Icon(icon, size: 21, color: AtryumStyle.white),
   );
 }
@@ -297,7 +300,7 @@ class AtryumTitle extends StatelessWidget {
           'assets/atryum/symbol.png',
           width: 40.25,
           height: 32.2,
-          color: AtryumStyle(context).ink,
+          color: AtryumStyle.ember,
           excludeFromSemantics: true,
         ),
         const SizedBox(width: 7),

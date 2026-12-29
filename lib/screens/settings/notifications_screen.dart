@@ -160,6 +160,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         appBar: AppBar(
           title: const Text('Notificaciones'),
           bottom: AtryumTabStrip(
+            liquidGlass: true,
             tabs: [
               _tabLabel('Eventos', _unreadCount(_myEventsTypes)),
               _tabLabel('Reservas', _unreadCount(_myReservationsTypes)),
@@ -181,11 +182,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _tabLabel(String text, int count) {
-    return Badge(
-      isLabelVisible: count > 0,
-      label: Text(count > 99 ? '99+' : '$count'),
-      offset: const Offset(0, -6),
-      child: Text(text),
+    if (count == 0) return Text(text);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(text),
+        const SizedBox(width: 4),
+        Badge(label: Text(count > 99 ? '99+' : '$count')),
+      ],
     );
   }
 

@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 abstract final class AtryumTypography {
   static const family = 'InstrumentSans';
 
+  static const _increase = .08;
+  static double _scale(double size, [double share = 1]) =>
+      size * (1 + _increase * share);
+
   static double _size(double base, double factor) =>
       base <= 12 ? base : (base * factor).clamp(12.0, base);
 
@@ -20,7 +24,7 @@ abstract final class AtryumTypography {
     fontVariations: [FontVariation.weight(weight.value.toDouble())],
   );
   static TextStyle heading(double base, {bool heavy = false}) {
-    final size = _size(base, .75);
+    final size = base <= 21 ? _scale(_size(base, .75), .8) : _size(base, .75);
     return _style(
       size,
       heavy ? FontWeight.w600 : FontWeight.w500,
@@ -33,20 +37,21 @@ abstract final class AtryumTypography {
   static TextStyle get screenTitle =>
       _style(20.8, FontWeight.w600, 1.20, -.208);
   static TextStyle eventTitle(double base) =>
-      _style(base * .85, FontWeight.w600, 1.20, -base * .01);
+      _style(_scale(base * .85, .75), FontWeight.w600, 1.20, -base * .01);
   static TextStyle body(double base) =>
-      _style(_size(base, .90), FontWeight.w400, 1.46, .035);
+      _style(_scale(_size(base, .90)), FontWeight.w400, 1.46, .035);
   static TextStyle reading(double base, {bool emphasized = false}) => _style(
-    _size(base, .90) * 1.06,
-    emphasized ? FontWeight.w600 : FontWeight.w400,
+    _scale(_size(base, .90) * 1.06),
+    emphasized ? FontWeight.w500 : FontWeight.w400,
     1.5,
     .035,
   );
   static TextStyle control(double base) =>
-      _style(_size(base, .90), FontWeight.w500, 1.18, .03);
+      _style(_scale(_size(base, .90), .75), FontWeight.w500, 1.18, .03);
   static TextStyle filter(double base) =>
-      _style(_size(base, .875), FontWeight.w500, 1.18, .06);
-  static TextStyle get navigation => _style(10.8, FontWeight.w500, 1.18, .06);
+      _style(_scale(_size(base, .875), .65), FontWeight.w500, 1.18, .06);
+  static TextStyle get navigation =>
+      _style(_scale(10.8, .65), FontWeight.w500, 1.18, .06);
   static TextStyle numeric(BuildContext context, TextStyle? base) =>
       (base ?? Theme.of(context).textTheme.bodyMedium!).copyWith(
         fontFamily: family,

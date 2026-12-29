@@ -195,7 +195,10 @@ class _CreateScreenState extends State<CreateScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const AtryumActionIcon(Icons.add_rounded),
+                          const AtryumActionIcon(
+                            Icons.add_rounded,
+                            liquidGlass: true,
+                          ),
                           const SizedBox(height: 40),
                           Row(
                             children: [

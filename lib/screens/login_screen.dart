@@ -1,3 +1,4 @@
+import '../widgets/atryum_satin_field.dart';
 import 'package:flutter/material.dart';
 import '../constants/atryum_typography.dart';
 import '../widgets/atryum_controls.dart';
@@ -232,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-class _LoginField extends StatefulWidget {
+class _LoginField extends StatelessWidget {
   const _LoginField({
     required this.label,
     required this.controller,
@@ -250,69 +251,27 @@ class _LoginField extends StatefulWidget {
   final Widget? suffixIcon;
 
   @override
-  State<_LoginField> createState() => _LoginFieldState();
-}
-
-class _LoginFieldState extends State<_LoginField> {
-  bool _focused = false;
-
-  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final tint = theme.colorScheme.primary;
-    final top = dark ? const Color(0xb0373a40) : const Color(0xebffffff);
-    final bottom = dark ? const Color(0xca202226) : const Color(0xbce8edf2);
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onFocusChange: (focused) => setState(() => _focused = focused),
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              if (dark) Color.alphaBlend(const Color(0x0affffff), top),
-              Color.lerp(top, tint, _focused ? .12 : 0)!,
-              bottom,
-            ],
-            stops: dark ? const [0, .22, 1] : null,
+    return AtryumSatinField(
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        validator: validator,
+        decoration: InputDecoration(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 10,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? .36 : .084),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-            if (_focused)
-              BoxShadow(color: tint.withValues(alpha: .18), blurRadius: 14),
-          ],
-        ),
-        child: TextFormField(
-          controller: widget.controller,
-          keyboardType: widget.keyboardType,
-          obscureText: widget.obscureText,
-          validator: widget.validator,
-          decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
-            constraints: const BoxConstraints(minHeight: 48),
-            labelText: widget.label,
-            suffixIcon: widget.suffixIcon,
-            filled: false,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-          ),
+          constraints: const BoxConstraints(minHeight: 48),
+          labelText: label,
+          suffixIcon: suffixIcon,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
         ),
       ),
     );
