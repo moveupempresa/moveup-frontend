@@ -98,9 +98,9 @@ class EventCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           event.title,
-                          style: AtryumTypography.eventTitle(
-                            15,
-                          ).copyWith(color: isPast ? greyColor : null),
+                          style: AtryumTypography.eventTitle(15)
+                              .forScreen(context, weight: FontWeight.w700)
+                              .copyWith(color: isPast ? greyColor : null),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -142,9 +142,9 @@ class EventCard extends StatelessWidget {
                             event.city,
                             event.country,
                           ].where((s) => s.isNotEmpty).join(', '),
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(color: greyColor),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.forScreen(context, weight: FontWeight.w500)
+                              .copyWith(color: greyColor),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -171,7 +171,8 @@ class EventCard extends StatelessWidget {
                                   ?.copyWith(
                                     color: organizerColor,
                                     fontWeight: FontWeight.w600,
-                                  ),
+                                  )
+                                  .forScreen(context, weight: FontWeight.w500),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),

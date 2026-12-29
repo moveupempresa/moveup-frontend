@@ -86,9 +86,9 @@ class EventMiniCard extends StatelessWidget {
               children: [
                 Text(
                   event.title,
-                  style: AtryumTypography.eventTitle(
-                    17,
-                  ).copyWith(color: foreground),
+                  style: AtryumTypography.eventTitle(17)
+                      .forScreen(context, weight: FontWeight.w700)
+                      .copyWith(color: foreground),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -140,9 +140,13 @@ class EventMiniCard extends StatelessWidget {
             style: icon == Icons.calendar_today_outlined
                 ? AtryumTypography.numeric(
                     context,
-                    AtryumTypography.body(12).copyWith(color: color),
+                    AtryumTypography.body(12)
+                        .forScreen(context, weight: FontWeight.w500)
+                        .copyWith(color: color),
                   )
-                : AtryumTypography.body(12).copyWith(color: color),
+                : AtryumTypography.body(12)
+                      .forScreen(context, weight: FontWeight.w500)
+                      .copyWith(color: color),
           ),
         ),
       ],

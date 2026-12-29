@@ -1,7 +1,7 @@
 name: move_up_app
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+24
+version: 0.1.0+25
 
 environment:
   sdk: ^3.8.1
@@ -47,7 +47,11 @@ flutter:
     - assets/atryum/backdrop-micrograin.png
     - assets/atryum/cover-symbol-relief.png
     - assets/typography/InstrumentSans-OFL.txt
+    - assets/typography/Archivo-OFL.txt
   fonts:
+    - family: Archivo
+      fonts:
+        - asset: assets/typography/Archivo.ttf
     - family: InstrumentSans
       fonts:
         - asset: assets/typography/InstrumentSans.ttf

@@ -146,7 +146,10 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AtryumEditorialTypography.scope(context, _buildEditorial);
+
+  Widget _buildEditorial(BuildContext context) {
     final name = _profile.displayName.isNotEmpty
         ? _profile.displayName
         : _user.username;
@@ -254,9 +257,13 @@ class ProfileScreenState extends State<ProfileScreen> {
                           if (_user.subscriptionPlan == SubscriptionPlan.pro)
                             TextSpan(
                               text: '\u00a0\u00a0PRO',
-                              style: AtryumTypography.control(11).copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
+                              style: AtryumTypography.control(11)
+                                  .forScreen(context)
+                                  .copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
                             ),
                         ],
                       ),
@@ -268,9 +275,11 @@ class ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 2),
                       Text(
                         _profile.artisticName,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.forScreen(context, weight: FontWeight.w500)
+                            .copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                       ),
                     ],
                     if (locationText.isNotEmpty) ...[
@@ -287,7 +296,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                             child: Text(
                               locationText,
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
+                                  ?.forScreen(context, weight: FontWeight.w500)
+                                  .copyWith(
                                     color: Theme.of(
                                       context,
                                     ).colorScheme.outline,
@@ -319,12 +329,9 @@ class ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 16),
           Text(
             _profile.bio.isNotEmpty ? _profile.bio : 'Sin biografía',
-            style: AtryumTypography.reading(14).copyWith(
-              fontStyle: _profile.bio.isEmpty
-                  ? FontStyle.italic
-                  : FontStyle.normal,
-              color: Theme.of(context).colorScheme.outline,
-            ),
+            style: AtryumTypography.reading(14)
+                .forScreen(context)
+                .copyWith(color: Theme.of(context).colorScheme.outline),
           ),
           const SizedBox(height: 12),
           Row(

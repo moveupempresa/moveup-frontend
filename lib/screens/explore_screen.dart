@@ -505,7 +505,10 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AtryumEditorialTypography.scope(context, _buildEditorial);
+
+  Widget _buildEditorial(BuildContext context) {
     final eventsMode = _mode == _ExploreMode.events;
     return SafeArea(
       bottom: false,
@@ -1059,9 +1062,9 @@ class ExploreScreenState extends State<ExploreScreen> {
           Expanded(
             child: Text(
               message,
-              style: AtryumTypography.reading(
-                14,
-              ).copyWith(color: AtryumStyle(context).secondary),
+              style: AtryumTypography.reading(14)
+                  .forScreen(context)
+                  .copyWith(color: AtryumStyle(context).secondary),
             ),
           ),
         ],
@@ -1085,9 +1088,9 @@ class ExploreScreenState extends State<ExploreScreen> {
               header: true,
               child: Text(
                 title,
-                style: AtryumTypography.sectionTitle.copyWith(
-                  color: AtryumStyle(context).ink,
-                ),
+                style: AtryumTypography.sectionTitle
+                    .forScreen(context, weight: FontWeight.w700)
+                    .copyWith(color: AtryumStyle(context).ink),
               ),
             ),
           ),
@@ -1143,9 +1146,9 @@ class ExploreScreenState extends State<ExploreScreen> {
               header: true,
               child: Text(
                 title,
-                style: AtryumTypography.sectionTitle.copyWith(
-                  color: AtryumStyle(context).ink,
-                ),
+                style: AtryumTypography.sectionTitle
+                    .forScreen(context, weight: FontWeight.w700)
+                    .copyWith(color: AtryumStyle(context).ink),
               ),
             ),
           ),

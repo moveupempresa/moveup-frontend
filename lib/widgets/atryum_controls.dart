@@ -140,6 +140,7 @@ class AtryumTabs extends StatelessWidget {
           (floating
                   ? AtryumTypography.navigation
                   : AtryumTypography.control(15))
+              .forScreen(context)
               .copyWith(color: color),
       maxLines: 1,
     );
@@ -307,7 +308,10 @@ class AtryumTitle extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            style: AtryumTypography.screenTitle,
+            style: AtryumTypography.screenTitle.forScreen(
+              context,
+              weight: FontWeight.w700,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -407,7 +411,9 @@ class AtryumTabStrip extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final glass = AtryumGlass(context);
     final style = glass.style;
-    final label = AtryumTypography.control(tabs.length > 2 ? 13 : 14);
+    final label = AtryumTypography.control(
+      tabs.length > 2 ? 13 : 14,
+    ).forScreen(context);
     final strip = Container(
       height: preferredSize.height - 8,
       padding: const EdgeInsets.all(2),

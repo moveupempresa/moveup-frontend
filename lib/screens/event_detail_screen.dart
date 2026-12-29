@@ -310,7 +310,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AtryumEditorialTypography.scope(context, _buildEditorial);
+
+  Widget _buildEditorial(BuildContext context) {
     final event = widget.event;
     final sessions = event.sessions ?? [];
     final packs = event.packs ?? [];
@@ -346,7 +349,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     Expanded(
                       child: Text(
                         event.title,
-                        style: AtryumTypography.eventTitle(21),
+                        style: AtryumTypography.eventTitle(
+                          21,
+                        ).forScreen(context, weight: FontWeight.w700),
                       ),
                     ),
                     IconButton(
@@ -434,7 +439,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                               ?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.w600,
-                              ),
+                              )
+                              .forScreen(context, weight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -467,7 +473,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 6),
-                  Text(event.description, style: AtryumTypography.reading(14)),
+                  Text(
+                    event.description,
+                    style: AtryumTypography.reading(14).forScreen(context),
+                  ),
                   const SizedBox(height: 20),
                 ],
                 if (event.style.isNotEmpty) ...[
@@ -531,7 +540,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       'Sin packs',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.outline,
-                        fontStyle: FontStyle.italic,
                       ),
                     )
                   else
@@ -567,7 +575,12 @@ class _InfoRow extends StatelessWidget {
         Icon(icon, size: 18, color: Theme.of(context).colorScheme.outline),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          child: Text(
+            text,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.forScreen(context, weight: FontWeight.w500),
+          ),
         ),
       ],
     );

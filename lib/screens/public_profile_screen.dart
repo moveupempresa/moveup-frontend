@@ -150,7 +150,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AtryumEditorialTypography.scope(context, _buildEditorial);
+
+  Widget _buildEditorial(BuildContext context) {
     return AtryumScaffold(
       backdropVariant: AtryumBackdropVariant.profile,
       appBar: AppBar(title: Text(_username ?? 'Perfil')),
@@ -256,9 +259,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       const SizedBox(height: 2),
                       Text(
                         profile.artisticName,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.forScreen(context, weight: FontWeight.w500)
+                            .copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -284,7 +289,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                             child: Text(
                               locationText,
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
+                                  ?.forScreen(context, weight: FontWeight.w500)
+                                  .copyWith(
                                     color: Theme.of(
                                       context,
                                     ).colorScheme.outline,
@@ -361,7 +367,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           ],
           if (profile.bio.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text(profile.bio, style: AtryumTypography.reading(14)),
+            Text(
+              profile.bio,
+              style: AtryumTypography.reading(14).forScreen(context),
+            ),
           ],
           const SizedBox(height: 20),
           Wrap(
