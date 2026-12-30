@@ -35,7 +35,7 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
     if (_isPro) {
       await _downgrade();
     } else {
-      await _openBillingSheet();
+      await _upgrade();
     }
   }
 
@@ -58,14 +58,11 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
     }
   }
 
-  Future<void> _upgrade(String accountHolderName, String iban) async {
+  // Free during ATRYUM's launch promo - no billing details to collect.
+  Future<void> _upgrade() async {
     setState(() => _isUpgrading = true);
     try {
-      final updatedUser = await UserService.upgradeToPro(
-        token: widget.token,
-        accountHolderName: accountHolderName,
-        iban: iban,
-      );
+      final updatedUser = await UserService.upgradeToPro(token: widget.token);
       if (!mounted) return;
       Navigator.of(context).pop(updatedUser);
     } on AuthException catch (e) {
@@ -77,88 +74,6 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
     } finally {
       if (mounted) setState(() => _isUpgrading = false);
     }
-  }
-
-  Future<void> _openBillingSheet() async {
-    final nameCtrl = TextEditingController();
-    final ibanCtrl = TextEditingController();
-
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final nameValid = nameCtrl.text.trim().isNotEmpty;
-            final ibanValid = RegExp(
-              r'^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$',
-            ).hasMatch(ibanCtrl.text.replaceAll(' ', '').toUpperCase());
-            final canConfirm = nameValid && ibanValid;
-
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 24,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Datos de facturación',
-                    style: Theme.of(ctx).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Necesitamos tu cuenta bancaria para domiciliar el pago mensual del plan Pro.',
-                    style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(ctx).colorScheme.outline,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Nombre del titular',
-                    ),
-                    textCapitalization: TextCapitalization.words,
-                    onChanged: (_) => setSheetState(() {}),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: ibanCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'IBAN',
-                      hintText: 'ES00 0000 0000 0000 0000 0000',
-                    ),
-                    textCapitalization: TextCapitalization.characters,
-                    onChanged: (_) => setSheetState(() {}),
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: canConfirm && !_isUpgrading
-                        ? () {
-                            Navigator.pop(ctx);
-                            _upgrade(
-                              nameCtrl.text.trim(),
-                              ibanCtrl.text.trim(),
-                            );
-                          }
-                        : null,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
-                    child: const Text('Confirmar y actualizar a Pro'),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 
   @override
@@ -180,6 +95,33 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
+            if (!_isPro) ...[
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.celebration_outlined,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Durante el lanzamiento de ATRYUM, Pro es gratis: sin datos bancarios ni de facturación.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             ...(_features.map(
               (f) => Padding(
@@ -208,7 +150,7 @@ class _ProPlanScreenState extends State<ProPlanScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(
-                      _isPro ? 'Volver al plan gratuito' : 'Actualizar a Pro',
+                      _isPro ? 'Volver al plan gratuito' : 'Activar Pro gratis',
                     ),
             ),
           ],

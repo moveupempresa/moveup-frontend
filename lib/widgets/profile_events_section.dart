@@ -19,6 +19,10 @@ class ProfileEventsSection extends StatefulWidget {
   final String emptyMessage;
   final void Function(Event event) onEventTap;
   final bool showCalendarToggle;
+  // Only true for the viewer's own events (see profile_screen.dart and
+  // my_space_screen.dart) - never for another user's, whose pending pack
+  // requests aren't the viewer's to see.
+  final bool showPendingApprovalBadges;
 
   const ProfileEventsSection({
     super.key,
@@ -30,6 +34,7 @@ class ProfileEventsSection extends StatefulWidget {
     required this.emptyMessage,
     required this.onEventTap,
     this.showCalendarToggle = true,
+    this.showPendingApprovalBadges = false,
   });
 
   @override
@@ -245,7 +250,11 @@ class _ProfileEventsSectionState extends State<ProfileEventsSection> {
           )
         else
           ...shown.map(
-            (e) => EventCard(event: e, onTap: () => widget.onEventTap(e)),
+            (e) => EventCard(
+              event: e,
+              onTap: () => widget.onEventTap(e),
+              showPendingApprovalBadge: widget.showPendingApprovalBadges,
+            ),
           ),
       ],
     );
@@ -322,7 +331,11 @@ class _ProfileEventsSectionState extends State<ProfileEventsSection> {
           Column(
             children: selectedEvents
                 .map(
-                  (e) => EventCard(event: e, onTap: () => widget.onEventTap(e)),
+                  (e) => EventCard(
+                    event: e,
+                    onTap: () => widget.onEventTap(e),
+                    showPendingApprovalBadge: widget.showPendingApprovalBadges,
+                  ),
                 )
                 .toList(),
           ),

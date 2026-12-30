@@ -56,25 +56,6 @@ class ExploreScreenState extends State<ExploreScreen> {
   String? _error;
 
   ExploreSections? _sections;
-  List<PopularProfile>? _favorites;
-  bool _favoritesFailed = false;
-  int _favoritesRequest = 0;
-
-  Future<void> _loadFavorites() async {
-    final request = ++_favoritesRequest;
-    try {
-      final profiles = await UserService.getMyFavorites(token: widget.token);
-      if (!mounted || request != _favoritesRequest) return;
-      setState(() {
-        _favorites = profiles;
-        _favoritesFailed = false;
-      });
-    } catch (_) {
-      if (mounted && request == _favoritesRequest) {
-        setState(() => _favoritesFailed = true);
-      }
-    }
-  }
 
   bool _loadingSections = false;
   String? _sectionsError;
@@ -189,7 +170,7 @@ class ExploreScreenState extends State<ExploreScreen> {
             )
             .toList();
       });
-      unawaited(_loadFavorites());
+      unawaited(_loadSections());
     } on AuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -233,7 +214,6 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _loadSections() async {
-    unawaited(_loadFavorites());
     setState(() {
       _loadingSections = true;
       _sectionsError = null;
@@ -1008,20 +988,20 @@ class ExploreScreenState extends State<ExploreScreen> {
         _buildEventSection(
           'Para ti',
           sections.forYou,
+          emptyMessage: 'Todavía no hay eventos publicados',
+        ),
+        _buildEventSection(
+          'Tus favoritos',
+          sections.favorites,
           emptyMessage:
-              'Guarda o reserva eventos para recibir recomendaciones.',
+              'Aquí aparecerán los eventos de los perfiles que marques como favoritos.',
         ),
         _buildEventSection(
           'Cerca de ti',
           sections.nearYou,
-          emptyMessage: sections.viewerHasLocation
+          emptyMessage: sections.viewerHasCity
               ? 'Todavía no hay eventos cerca de ti'
               : 'Configura tu ciudad en tu perfil para ver eventos cerca de ti',
-        ),
-        _buildEventSection(
-          'Lo más nuevo',
-          sections.newest,
-          emptyMessage: 'Nada nuevo por ahora',
         ),
         _buildEventSection(
           'Castings y audiciones',
@@ -1033,20 +1013,6 @@ class ExploreScreenState extends State<ExploreScreen> {
           sections.popularProfiles,
           emptyMessage: 'Todavía no hay perfiles populares',
         ),
-        if (_favoritesFailed)
-          TextButton(
-            onPressed: _loadFavorites,
-            child: const Text('Volver a cargar tus favoritos'),
-          )
-        else if (_favorites != null)
-          _buildProfileSection(
-            'Tus favoritos',
-            _favorites!,
-            emptyMessage:
-                'Aquí aparecerán los perfiles que marques como favoritos.',
-          )
-        else
-          const Center(child: CircularProgressIndicator()),
       ],
     );
   }

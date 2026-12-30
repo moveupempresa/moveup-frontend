@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../widgets/atryum_card.dart';
 import '../widgets/atryum_controls.dart';
 
+import '../config/api_config.dart';
 import '../models/pack.dart';
 import '../models/session.dart';
 import '../services/auth_service.dart';
 import '../services/registration_service.dart';
+import '../utils/calendar.dart';
 import '../utils/session_format.dart';
 import '../widgets/reservation_confirmation_sheet.dart';
 import '../widgets/sessions_section.dart';
@@ -34,6 +36,8 @@ String _packPaymentTooltip(PaymentType type) => switch (type) {
 class PackDetailScreen extends StatefulWidget {
   final String token;
   final String eventId;
+  final String eventTitle;
+  final String eventLocation;
   final Pack pack;
   final List<Session> sessions;
   final String organizerName;
@@ -44,6 +48,8 @@ class PackDetailScreen extends StatefulWidget {
     super.key,
     required this.token,
     required this.eventId,
+    required this.eventTitle,
+    required this.eventLocation,
     required this.pack,
     required this.sessions,
     required this.organizerName,
@@ -71,6 +77,54 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
       .map((id) => widget.sessions.where((s) => s.id == id).firstOrNull)
       .whereType<Session>()
       .toList();
+
+  // A fixed pack's reservation covers every one of its sessions; a
+  // customizable one only covers whichever the student actually picked.
+  List<Session> get _myReservedSessions {
+    final ids = _isCustomizable
+        ? _selectedSessionIds
+        : widget.pack.sessionIds.toSet();
+    return widget.sessions.where((s) => ids.contains(s.id)).toList();
+  }
+
+  Future<void> _addToCalendar() async {
+    try {
+      await addSessionsToDeviceCalendar(
+        eventTitle: widget.eventTitle,
+        eventLocation: widget.eventLocation,
+        organizerName: widget.organizerName,
+        packName: widget.pack.name,
+        eventUrl: ApiConfig.eventUrl(widget.eventId),
+        sessions: _myReservedSessions,
+      ).timeout(const Duration(seconds: 15));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Añadido al calendario del dispositivo'),
+          ),
+        );
+      }
+    } on CalendarAccessDeniedException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Activa el permiso de calendario en los ajustes del '
+              'dispositivo para poder añadir la reserva',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo añadir al calendario del dispositivo'),
+          ),
+        );
+      }
+    }
+  }
 
   // Same "every session over" convention used for the closed pack card.
   bool get _isPast {
@@ -441,8 +495,20 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Reserva confirmada'),
-        content: Text(
-          '${widget.pack.name}\n${widget.pack.price.toStringAsFixed(2)} ${widget.pack.currency}',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${widget.pack.name}\n${widget.pack.price.toStringAsFixed(2)} ${widget.pack.currency}',
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: _addToCalendar,
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: const Text('Añadir al calendario'),
+            ),
+          ],
         ),
         actions: [
           FilledButton(
@@ -569,6 +635,14 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
                 Text(
                   pack.description!,
                   style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+              if (_isSignedUp) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _addToCalendar,
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: const Text('Añadir al calendario'),
                 ),
               ],
               const SizedBox(height: 24),

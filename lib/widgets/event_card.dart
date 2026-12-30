@@ -17,6 +17,9 @@ class EventCard extends StatelessWidget {
   final bool showSaveButton;
   final bool isSavingToggle;
   final VoidCallback? onToggleSave;
+  // Only meaningful (and only ever passed) for the organizer's own events -
+  // pendingRequestsCount is per-pack data nobody else should see a badge for.
+  final bool showPendingApprovalBadge;
 
   const EventCard({
     super.key,
@@ -26,6 +29,7 @@ class EventCard extends StatelessWidget {
     this.showSaveButton = false,
     this.isSavingToggle = false,
     this.onToggleSave,
+    this.showPendingApprovalBadge = false,
   });
 
   static const _months = [
@@ -80,6 +84,12 @@ class EventCard extends StatelessWidget {
     final isPast = event.isPast;
     final greyColor = colorScheme.outline;
     final organizerColor = isPast ? greyColor : colorScheme.primary;
+    final pendingApprovalCount = showPendingApprovalBadge
+        ? (event.packs ?? []).fold<int>(
+            0,
+            (sum, p) => sum + p.pendingRequestsCount,
+          )
+        : 0;
     return AtryumCard(
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
@@ -151,6 +161,14 @@ class EventCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (pendingApprovalCount > 0) ...[
+                    const SizedBox(height: 4),
+                    _PendingApprovalBadge(
+                      count: pendingApprovalCount,
+                      isPast: isPast,
+                      greyColor: greyColor,
+                    ),
+                  ],
                   if (event.organizerName.isNotEmpty && onOwnerTap != null) ...[
                     const SizedBox(height: 2),
                     InkWell(
@@ -213,6 +231,57 @@ class EventCard extends StatelessWidget {
                   color: isPast ? greyColor : null,
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lets an organizer spot, from the events list alone, which events have
+/// signup requests still waiting on them - without opening each one.
+class _PendingApprovalBadge extends StatelessWidget {
+  final int count;
+  // A finished event keeps the badge's information but drops into the same
+  // grey treatment as the rest of the card, instead of competing with it.
+  final bool isPast;
+  final Color greyColor;
+
+  const _PendingApprovalBadge({
+    required this.count,
+    required this.isPast,
+    required this.greyColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isPast ? greyColor : Colors.deepPurple.shade300;
+    return Tooltip(
+      message: count == 1
+          ? 'Hay 1 solicitud pendiente de aprobación'
+          : 'Hay $count solicitudes pendientes de aprobación',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: color),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.priority_high, size: 12, color: color),
+            const SizedBox(width: 4),
+            Text(
+              count == 1
+                  ? '1 solicitud pendiente'
+                  : '$count solicitudes pendientes',
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
       ),

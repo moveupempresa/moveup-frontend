@@ -72,5 +72,9 @@
 	<string>Move Up necesita acceder a tu galería para que puedas elegir fotos y videos para la portada de tus eventos y tu perfil.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Move Up puede usar tu ubicación para mostrarte eventos y clases cerca de ti.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Atryum necesita acceso a tu calendario para añadir las reservas que confirmes.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Atryum necesita acceso a tu calendario para añadir las reservas que confirmes.</string>
 </dict>
 </plist>

@@ -46,3 +46,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Gradle's Problems report always writes here regardless of the custom
+# buildDir redirection in android/build.gradle.kts
+/android/build/

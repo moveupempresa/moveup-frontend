@@ -537,6 +537,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           onRetry: _loadEvents,
           emptyMessage: 'Todavía no tienes eventos publicados',
           showCalendarToggle: false,
+          showPendingApprovalBadges: true,
           lockedBanner: _user.subscriptionPlan == SubscriptionPlan.free
               ? EventsLockedBanner(
                   onUpgrade: () async {

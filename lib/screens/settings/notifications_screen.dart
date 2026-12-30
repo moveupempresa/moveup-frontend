@@ -145,6 +145,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   int _unreadCount(Set<NotificationType> types) =>
       _itemsOfTypes(types).where((n) => !n.read).length;
 
+  // Only these two currently ever show action buttons in _trailing (approve/
+  // reject a pack request, accept a claimed Bizum payment) - everything else
+  // is purely informational, so it shouldn't compete with them for attention.
+  bool _needsAction(AppNotification n) =>
+      (n.type == NotificationType.signupRequest && n.isPending == true) ||
+      n.type == NotificationType.bizumPaymentClaimed;
+
   @override
   Widget build(BuildContext context) {
     final discoveryUnread =
@@ -194,9 +201,33 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildFlatTab(Set<NotificationType> types) {
+    final items = _itemsOfTypes(types);
+    final actionItems = items.where(_needsAction).toList();
+    final restItems = items.where((n) => !_needsAction(n)).toList();
+
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(children: [_buildNotificationList(_itemsOfTypes(types))]),
+      child: ListView(
+        children: actionItems.isEmpty
+            ? [_buildNotificationList(items)]
+            : [
+                _sectionHeader(
+                  context,
+                  'Requiere tu acción',
+                  Icons.priority_high_outlined,
+                ),
+                _buildNotificationList(actionItems, showEmptyState: false),
+                if (restItems.isNotEmpty) ...[
+                  const Divider(height: 32),
+                  _sectionHeader(
+                    context,
+                    'Notificaciones',
+                    Icons.notifications_none_outlined,
+                  ),
+                  _buildNotificationList(restItems, showEmptyState: false),
+                ],
+              ],
+      ),
     );
   }
 
@@ -401,6 +432,11 @@ class _NotificationTileState extends State<_NotificationTile> {
                 ? PackDetailScreen(
                     token: widget.token,
                     eventId: event.id,
+                    eventTitle: event.title,
+                    eventLocation: [
+                      event.city,
+                      event.country,
+                    ].where((s) => s.trim().isNotEmpty).join(', '),
                     pack: pack,
                     sessions: event.sessions ?? [],
                     organizerName: event.organizerName,
