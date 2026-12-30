@@ -223,11 +223,21 @@ class ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            name,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (_user.subscriptionPlan == SubscriptionPlan.pro) ...[
+                          const SizedBox(width: 6),
+                          const _ProBadge(),
+                        ],
+                      ],
                     ),
                     if (_profile.artisticName.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -507,6 +517,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           onRetry: _loadEvents,
           emptyMessage: 'Todavía no tienes eventos publicados',
           showCalendarToggle: false,
+          showPendingApprovalBadges: true,
           lockedBanner: _user.subscriptionPlan == SubscriptionPlan.free
               ? EventsLockedBanner(
                   onUpgrade: () async {
@@ -577,6 +588,40 @@ class _NetworkStat extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// Shown only on the account holder's own profile (profile_screen.dart) -
+// the Pro status is private, so public_profile_screen.dart never renders it.
+class _ProBadge extends StatelessWidget {
+  const _ProBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Colors.amber.shade800;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.workspace_premium, size: 12, color: color),
+          const SizedBox(width: 2),
+          Text(
+            'PRO',
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }

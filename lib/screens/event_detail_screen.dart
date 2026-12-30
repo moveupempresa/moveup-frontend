@@ -281,6 +281,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       sessions: sessions,
       token: widget.token,
       eventId: eventId,
+      eventTitle: widget.event.title,
+      eventLocation: [
+        widget.event.city,
+        widget.event.country,
+      ].where((s) => s.trim().isNotEmpty).join(', '),
       isOwner: isOwner,
       organizerName: organizerName,
       requiresPhoneNumber: widget.event.requiresPhoneNumber,
@@ -300,6 +305,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             targetName: p.name,
             sessions: sessions,
             paymentType: p.paymentType,
+            approvalMode: p.approvalMode,
           ),
         ),
       ),
@@ -936,6 +942,8 @@ class _PackCard extends StatefulWidget {
   final List<Session> sessions;
   final String token;
   final String eventId;
+  final String eventTitle;
+  final String eventLocation;
   final bool isOwner;
   final String organizerName;
   final bool requiresPhoneNumber;
@@ -946,6 +954,8 @@ class _PackCard extends StatefulWidget {
     required this.sessions,
     required this.token,
     required this.eventId,
+    required this.eventTitle,
+    required this.eventLocation,
     required this.isOwner,
     required this.organizerName,
     this.requiresPhoneNumber = false,
@@ -971,6 +981,8 @@ class _PackCardState extends State<_PackCard> {
         builder: (_) => PackDetailScreen(
           token: widget.token,
           eventId: widget.eventId,
+          eventTitle: widget.eventTitle,
+          eventLocation: widget.eventLocation,
           pack: widget.pack,
           sessions: widget.sessions,
           organizerName: widget.organizerName,

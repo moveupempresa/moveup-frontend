@@ -225,6 +225,7 @@ class MySpaceScreenState extends State<MySpaceScreen> {
             error: _eventsError,
             onRetry: _loadEvents,
             emptyMessage: 'Todavía no has creado ningún evento',
+            showPendingApprovalBadges: true,
             lockedBanner: _isPro
                 ? null
                 : EventsLockedBanner(

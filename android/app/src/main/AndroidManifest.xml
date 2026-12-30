@@ -2,6 +2,10 @@
     <!-- Required on Android 13+ to show push notifications; firebase_messaging
          requests this at runtime via requestPermission(). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- "Añadir al calendario": MainActivity.kt inserts events directly
+         into the calendar provider, which requires these. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <application
         android:label="Atryum"
         android:name="${applicationName}"

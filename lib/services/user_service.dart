@@ -355,15 +355,9 @@ class UserService {
     return (data['isFollowing'] as bool, data['followersCount'] as int);
   }
 
-  static Future<User> upgradeToPro({
-    required String token,
-    required String accountHolderName,
-    required String iban,
-  }) => _planRequest(
-    token: token,
-    endpoint: 'upgrade-to-pro',
-    body: {'accountHolderName': accountHolderName, 'iban': iban},
-  );
+  // Free during ATRYUM's launch promo - no billing details to send.
+  static Future<User> upgradeToPro({required String token}) =>
+      _planRequest(token: token, endpoint: 'upgrade-to-pro');
 
   static Future<User> downgradeToFree({required String token}) =>
       _planRequest(token: token, endpoint: 'downgrade-to-free');
