@@ -358,7 +358,18 @@ class EventService {
     if (response.statusCode >= 400) {
       throw AuthException(data['message'] as String? ?? 'Ocurrió un error');
     }
-    return ExploreSections.fromJson(data);
+    if (data['newest'] != null) return ExploreSections.fromJson(data);
+
+    // The newer Explore response omits this section. Keep the existing
+    // storefront by sourcing recent entries from the public event list.
+    final List<Event> newest;
+    try {
+      newest = (await getPublicEvents(token: token))
+        ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
+    } on Exception {
+      return ExploreSections.fromJson(data);
+    }
+    return ExploreSections.fromJson(data, fallbackNewest: newest);
   }
 
   static MediaType _mediaTypeFromPath(String path) {
