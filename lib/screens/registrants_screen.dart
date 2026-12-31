@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../constants/atryum_style.dart';
+import '../constants/atryum_typography.dart';
 import '../widgets/atryum_controls.dart';
 
 import '../config/api_config.dart';
@@ -87,13 +89,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
-  Color _statusColor(RegistrationStatus status) => switch (status) {
-    RegistrationStatus.confirmed => Colors.green.shade700,
-    RegistrationStatus.pending => Colors.grey.shade600,
-    RegistrationStatus.waitlisted => Colors.amber.shade800,
-    RegistrationStatus.awaitingPayment => Colors.orange.shade800,
-  };
-
   bool get _showsPayment =>
       widget.targetType == RegistrantsTargetType.pack &&
       widget.paymentType != null;
@@ -152,98 +147,331 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
-  // Session registrants are shown as a table (see _buildColumnHeader) with
-  // "Asistencia" and "Pago" as fixed-width columns - these widths are shared
-  // between the header and every row so the icons line up underneath it.
-  static const double _attendanceColumnWidth = 96;
-  static const double _dividerColumnWidth = 24;
-  static const double _paymentColumnWidth = 48;
+  static const _attendanceWidth = 96.0;
+  static const _paymentWidth = 52.0;
 
-  Widget _buildColumnHeader(BuildContext context) {
-    final style = Theme.of(
-      context,
-    ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Row(
-        children: [
-          Expanded(child: Text('Alumno', style: style)),
-          SizedBox(
-            width: _attendanceColumnWidth,
-            child: Text(
-              'Asistencia',
-              textAlign: TextAlign.center,
-              style: style,
-            ),
-          ),
-          const SizedBox(width: _dividerColumnWidth),
-          SizedBox(
-            width: _paymentColumnWidth,
-            child: Text('Pago', textAlign: TextAlign.center, style: style),
-          ),
-        ],
-      ),
-    );
-  }
+  bool get _isSession => widget.targetType == RegistrantsTargetType.session;
 
-  // Labels the "Reservas activas"/"Lista de espera" split in the registrant
-  // list - only shown at all when there's a waitlist to separate from (see
-  // where it's used in build()).
-  Widget _buildGroupHeader(BuildContext context, String label) {
-    return Container(
-      width: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      ),
-    );
-  }
+  Color get _paidColor => Theme.of(context).brightness == Brightness.dark
+      ? Colors.green.shade300
+      : Colors.green.shade700;
 
-  Widget _buildSessionColumns(
-    List<Widget>? attendanceButtons,
-    Widget? paymentButton,
-  ) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+  Widget _columns(Widget person, {Widget? attendance, Widget? payment}) {
+    final theme = Theme.of(context);
+    final divider = theme.colorScheme.onSurface.withValues(alpha: .22);
+    return Stack(
       children: [
-        SizedBox(
-          width: _attendanceColumnWidth,
-          child: attendanceButtons != null
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: attendanceButtons,
-                )
-              : const SizedBox.shrink(),
-        ),
-        SizedBox(
-          width: _dividerColumnWidth,
-          child: Center(
-            child: SizedBox(
-              height: 32,
-              child: VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
-            ),
+        if (_isSession)
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: _paymentWidth,
+            width: 1,
+            child: ColoredBox(color: divider),
           ),
-        ),
-        SizedBox(
-          width: _paymentColumnWidth,
-          child: paymentButton ?? const SizedBox.shrink(),
+        Row(
+          children: [
+            Expanded(child: person),
+            if (_isSession)
+              SizedBox(
+                width: _attendanceWidth,
+                child: Center(child: attendance),
+              ),
+            SizedBox(
+              width: _paymentWidth,
+              child: Center(child: payment),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  bool get _showsAttendance =>
-      widget.targetType == RegistrantsTargetType.session;
+  Widget _columnHeader(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelSmall;
+    return _columns(
+      Padding(
+        padding: const EdgeInsets.only(left: 10, bottom: 5, top: 5),
+        child: Text('Alumno', style: style),
+      ),
+      attendance: Text('Asistencia', style: style, textAlign: TextAlign.center),
+      payment: Text('Pago', style: style, textAlign: TextAlign.center),
+    );
+  }
+
+  Widget _attendanceButton(Registrant r, bool attended) {
+    final color = attended ? AtryumStyle.blue : AtryumStyle.ember;
+    final selected = r.attended == attended;
+    return Semantics(
+      selected: selected,
+      child: IconButton(
+        iconSize: 17,
+        constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+        tooltip: attended ? 'Asistió' : 'No asistió',
+        onPressed: () => _setAttendance(r, attended),
+        icon: DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected ? color : Colors.transparent,
+            border: Border.all(color: color),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Icon(
+              attended ? Icons.check : Icons.close,
+              color: selected ? Colors.white : color,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _paymentControl(Registrant r) {
+    if (r.status == RegistrationStatus.pending ||
+        r.status == RegistrationStatus.waitlisted) {
+      return null;
+    }
+    final editable = _canToggleRegistrantPayment(r);
+    if (!editable && !(_isSession ? r.viaPack != null : _showsPayment)) {
+      return null;
+    }
+    final icon = Icon(
+      r.hasPaid ? Icons.paid : Icons.money_off,
+      size: 20,
+      color: r.hasPaid ? _paidColor : AtryumStyle.ember,
+    );
+    if (!editable) {
+      return Tooltip(message: r.hasPaid ? 'Pagado' : 'No pagado', child: icon);
+    }
+    return IconButton(
+      icon: icon,
+      tooltip: r.hasPaid ? 'Marcar como no pagado' : 'Marcar como pagado',
+      onPressed: () =>
+          _togglePaid(r, packId: _isSession ? r.viaPackId! : widget.targetId),
+    );
+  }
+
+  Widget _registrantRow(
+    BuildContext context,
+    Registrant r, {
+    required bool columns,
+  }) {
+    final theme = Theme.of(context);
+    final name = r.displayName.isNotEmpty ? r.displayName : r.username;
+    final details = [
+      '@${r.username}',
+      if (r.phone != null && r.phone!.isNotEmpty) r.phone!,
+      ...r.selectedSessionIds
+          .map(
+            (id) => widget.sessions.where((s) => s.id == id).firstOrNull?.name,
+          )
+          .whereType<String>(),
+      if (r.viaPack != null) 'Vía pack ${r.viaPack}',
+    ];
+    final secondary = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final isConfirmed = r.status == RegistrationStatus.confirmed;
+    final hasProof = r.paymentProofUrl != null && (_isSession || _showsPayment);
+    final person = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 15,
+            backgroundImage: r.profileImage != null
+                ? NetworkImage(ApiConfig.mediaUrl(r.profileImage!))
+                : null,
+            child: r.profileImage == null
+                ? const Icon(Icons.person_outline, size: 17)
+                : null,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        style: theme.textTheme.titleSmall?.forScreen(
+                          context,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (!_isSession && isConfirmed)
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 44,
+                          height: 44,
+                        ),
+                        icon: const Icon(
+                          Icons.person_remove_outlined,
+                          size: 17,
+                        ),
+                        color: AtryumStyle.ember,
+                        tooltip: 'Revocar inscripción',
+                        onPressed: () => _confirmRevoke(r),
+                      ),
+                  ],
+                ),
+                for (final detail in details) Text(detail, style: secondary),
+                Text(
+                  r.status.label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: r.status == RegistrationStatus.waitlisted
+                        ? _waitlistColor(theme)
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (hasProof)
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      padding: EdgeInsets.zero,
+                    ),
+                    onPressed: () => showImageViewer(context, [
+                      ApiConfig.mediaUrl(r.paymentProofUrl!),
+                    ]),
+                    child: const Text('Ver comprobante'),
+                  ),
+                if (!_isSession && r.status == RegistrationStatus.pending)
+                  if (_respondingUserIds.contains(r.userId))
+                    const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  else
+                    ReservationRequestButtons(
+                      onAccept: () => _respondToRequest(r, true),
+                      onReject: () => _respondToRequest(r, false),
+                    ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return InkWell(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PublicProfileScreen(
+            token: widget.token,
+            userId: r.userId,
+            currentUserId: widget.currentUserId,
+          ),
+        ),
+      ),
+      child: columns
+          ? _columns(
+              person,
+              attendance: _isSession && isConfirmed
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _attendanceButton(r, true),
+                        _attendanceButton(r, false),
+                      ],
+                    )
+                  : null,
+              payment: _paymentControl(r),
+            )
+          : person,
+    );
+  }
+
+  Color _waitlistColor(ThemeData theme) => theme.brightness == Brightness.dark
+      ? Colors.orange.shade300
+      : Colors.orange.shade900;
+
+  Widget _group(
+    BuildContext context,
+    String title,
+    List<Registrant> items, {
+    bool columns = false,
+  }) {
+    final theme = Theme.of(context);
+    final border = theme.colorScheme.outlineVariant;
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      sliver: DecoratedSliver(
+        decoration: BoxDecoration(
+          color: AtryumStyle(context).panel,
+          border: Border.all(color: border),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 5),
+                child: Semantics(
+                  label: '$title (${items.length})',
+                  excludeSemantics: true,
+                  child: Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.headlineSmall?.forScreen(
+                          context,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AtryumStyle.blue.withValues(alpha: .13),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          child: Text(
+                            '${items.length}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.brightness == Brightness.dark
+                                  ? AtryumStyle.rim
+                                  : AtryumStyle.blue,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (columns) SliverToBoxAdapter(child: _columnHeader(context)),
+            SliverList.builder(
+              itemCount: items.length,
+              itemBuilder: (context, index) => DecoratedBox(
+                decoration: BoxDecoration(
+                  border: index == 0
+                      ? null
+                      : Border(top: BorderSide(color: border)),
+                ),
+                child: _registrantRow(context, items[index], columns: columns),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 4)),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _setAttendance(Registrant r, bool attended) async {
     if (r.attended == attended) return;
@@ -317,20 +545,20 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     final entries = <(IconData?, Color?, String, String)>[
       if (isSession) ...[
         (
-          Icons.check_circle,
-          Colors.green.shade700,
+          Icons.check,
+          AtryumStyle.blue,
           'Asistió',
           'Marca al alumno como asistente a esta sesión.',
         ),
         (
-          Icons.cancel,
-          Colors.red.shade700,
+          Icons.close,
+          AtryumStyle.ember,
           'No asistió',
           'Marca al alumno como no asistente a esta sesión.',
         ),
         (
           Icons.paid,
-          Colors.green.shade700,
+          _paidColor,
           'Pagado',
           'Solo aparece si se apuntó vía un pack de pago. Alterna entre pagado y no pagado.',
         ),
@@ -343,7 +571,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
         ),
         (
           Icons.paid,
-          Colors.green.shade700,
+          _paidColor,
           'Pagado',
           'Alterna entre pagado y no pagado a mano.',
         ),
@@ -361,9 +589,9 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
         ),
         (
           Icons.person_remove_outlined,
-          Theme.of(context).colorScheme.error,
+          AtryumStyle.ember,
           'Revocar inscripción',
-          'Elimina al alumno del evento de inmediato, sin plazo ni posibilidad de reenviar nada.',
+          'Abre una confirmación. Si confirmas, el alumno perderá su plaza en el pack.',
         ),
       ],
     ];
@@ -470,41 +698,48 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AtryumEditorialTypography.scope(context, _buildEditorial);
+
+  Widget _buildEditorial(BuildContext context) {
     final sessionStart = widget.sessionStart;
     final typeLabel = widget.targetType == RegistrantsTargetType.pack
         ? 'Pack'
         : 'Sesión';
     return AtryumScaffold(
       appBar: AppBar(
+        toolbarHeight:
+            (sessionStart == null ? 86 : 104) +
+            (MediaQuery.textScalerOf(context).scale(30) - 30).clamp(0, 100),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               typeLabel,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontSize: 29, height: 1.05),
             ),
-            Text(widget.targetName),
+            Text(
+              widget.targetName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             if (sessionStart != null)
               Text(
                 widget.sessionEnd != null
                     ? '${formatSessionDate(sessionStart)} · ${formatSessionTime(sessionStart)} – ${formatSessionTime(widget.sessionEnd!)}'
                     : '${formatSessionDate(sessionStart)} · ${formatSessionTime(sessionStart)}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.normal,
-                ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
           ],
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
-            tooltip: '¿Qué hace cada icono?',
+            tooltip: 'Información',
             onPressed: _showIconLegend,
           ),
         ],
@@ -567,369 +802,13 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
           final waitlistedRegistrants = registrants
               .where((r) => r.status == RegistrationStatus.waitlisted)
               .toList();
-          final hasPendingGroup = pendingRegistrants.isNotEmpty;
-          final hasWaitlist = waitlistedRegistrants.isNotEmpty;
-          final hasGroups = hasPendingGroup || hasWaitlist;
-          final orderedRegistrants = [
-            ...activeRegistrants,
-            ...pendingRegistrants,
-            ...waitlistedRegistrants,
-          ];
-
-          Widget buildItem(BuildContext context, int index) {
-            final r = orderedRegistrants[index];
-            final isSession =
-                widget.targetType == RegistrantsTargetType.session;
-            final sessionAttendanceButtons =
-                _showsAttendance && r.status == RegistrationStatus.confirmed
-                ? [
-                    IconButton(
-                      icon: Icon(
-                        Icons.check_circle,
-                        color: r.attended
-                            ? Colors.green.shade700
-                            : Colors.grey.shade400,
-                      ),
-                      tooltip: 'Asistido',
-                      onPressed: () => _setAttendance(r, true),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        Icons.cancel,
-                        color: !r.attended
-                            ? Colors.red.shade700
-                            : Colors.grey.shade400,
-                      ),
-                      tooltip: 'No asistido',
-                      onPressed: () => _setAttendance(r, false),
-                    ),
-                  ]
-                : null;
-            final sessionPaymentButton =
-                isSession && _canToggleRegistrantPayment(r)
-                ? IconButton(
-                    icon: Icon(
-                      r.hasPaid ? Icons.paid : Icons.money_off,
-                      color: r.hasPaid
-                          ? Colors.green.shade700
-                          : Colors.red.shade700,
-                    ),
-                    tooltip: r.hasPaid
-                        ? 'Marcar como no pagado'
-                        : 'Marcar como pagado',
-                    onPressed: () => _togglePaid(r, packId: r.viaPackId!),
-                  )
-                : null;
-            final paymentButtons = <Widget>[
-              if (_showsPayment && r.paymentProofUrl != null) ...[
-                IconButton(
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  tooltip: 'Ver comprobante',
-                  onPressed: () => showImageViewer(context, [
-                    ApiConfig.mediaUrl(r.paymentProofUrl!),
-                  ]),
-                ),
-              ],
-              if (_canToggleRegistrantPayment(r))
-                IconButton(
-                  icon: Icon(r.hasPaid ? Icons.paid : Icons.money_off),
-                  color: r.hasPaid
-                      ? Colors.green.shade700
-                      : Colors.red.shade700,
-                  tooltip: r.hasPaid
-                      ? 'Marcar como no pagado'
-                      : 'Marcar como pagado',
-                  onPressed: () => _togglePaid(
-                    r,
-                    packId: widget.targetType == RegistrantsTargetType.pack
-                        ? widget.targetId
-                        : r.viaPackId!,
-                  ),
-                )
-              else if (_showsPayment &&
-                  r.status != RegistrationStatus.waitlisted &&
-                  r.status != RegistrationStatus.pending)
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Tooltip(
-                    message: r.hasPaid ? 'Pagado' : 'No pagado',
-                    child: Icon(
-                      r.hasPaid ? Icons.paid : Icons.money_off,
-                      color: r.hasPaid
-                          ? Colors.green.shade700
-                          : Colors.red.shade700,
-                    ),
-                  ),
-                ),
-            ];
-            final displayName = r.displayName.isNotEmpty
-                ? r.displayName
-                : r.username;
-            final sessionNames = r.selectedSessionIds
-                .map(
-                  (id) => widget.sessions
-                      .where((s) => s.id == id)
-                      .firstOrNull
-                      ?.name,
-                )
-                .whereType<String>()
-                .toList();
-            final avatar = CircleAvatar(
-              backgroundImage: r.profileImage != null
-                  ? NetworkImage(ApiConfig.mediaUrl(r.profileImage!))
-                  : null,
-              child: r.profileImage == null
-                  ? const Icon(Icons.person_outline)
-                  : null,
-            );
-            final subtitleLine = [
-              '@${r.username}',
-              if (r.phone != null && r.phone!.isNotEmpty) r.phone!,
-              if (sessionNames.isNotEmpty) sessionNames.join(', '),
-              if (r.viaPack != null) 'vía pack "${r.viaPack}"',
-            ].join(' · ');
-            void openProfile() => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => PublicProfileScreen(
-                  token: widget.token,
-                  userId: r.userId,
-                  currentUserId: widget.currentUserId,
-                ),
-              ),
-            );
-
-            if (isSession) {
-              return ListTile(
-                leading: avatar,
-                title: Text(displayName),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(subtitleLine),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _statusColor(
-                              r.status,
-                            ).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: _statusColor(r.status)),
-                          ),
-                          child: Text(
-                            r.status.label,
-                            style: TextStyle(
-                              color: _statusColor(r.status),
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        if (r.viaPack != null &&
-                            r.status != RegistrationStatus.waitlisted &&
-                            r.status != RegistrationStatus.pending)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                r.hasPaid ? Icons.paid : Icons.money_off,
-                                size: 16,
-                                color: r.hasPaid
-                                    ? Colors.green.shade700
-                                    : Colors.red.shade700,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                r.hasPaid ? 'Pagado' : 'No pagado',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        if (r.paymentProofUrl != null)
-                          InkWell(
-                            onTap: () => showImageViewer(context, [
-                              ApiConfig.mediaUrl(r.paymentProofUrl!),
-                            ]),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.receipt_long_outlined,
-                                  size: 16,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Ver comprobante',
-                                  style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                trailing: _buildSessionColumns(
-                  sessionAttendanceButtons,
-                  sessionPaymentButton,
-                ),
-                onTap: openProfile,
-              );
-            }
-
-            // Pack view: the action icons (payment/revoke/status chip) can
-            // add up to more width than a narrow phone has left once the
-            // avatar is in, squeezing the name/username down to almost
-            // nothing and forcing it to wrap mid-word. Giving them their
-            // own row below instead means the name always gets (close to)
-            // the full row width to wrap on normally.
-            return InkWell(
-              onTap: openProfile,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        avatar,
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                displayName,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                subtitleLine,
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      alignment: WrapAlignment.end,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 4,
-                      runSpacing: 4,
-                      children: [
-                        if (r.status == RegistrationStatus.pending) ...[
-                          if (_respondingUserIds.contains(r.userId))
-                            const Padding(
-                              padding: EdgeInsets.all(8),
-                              child: SizedBox(
-                                height: 18,
-                                width: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            )
-                          else
-                            ReservationRequestButtons(
-                              onAccept: () => _respondToRequest(r, true),
-                              onReject: () => _respondToRequest(r, false),
-                            ),
-                        ],
-                        ...paymentButtons,
-                        if (r.status == RegistrationStatus.confirmed)
-                          IconButton(
-                            icon: const Icon(Icons.person_remove_outlined),
-                            color: Theme.of(context).colorScheme.error,
-                            tooltip: 'Revocar inscripción',
-                            onPressed: () => _confirmRevoke(r),
-                          ),
-                        if (r.status != RegistrationStatus.pending)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _statusColor(
-                                r.status,
-                              ).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: _statusColor(r.status)),
-                            ),
-                            child: Text(
-                              r.status.label,
-                              style: TextStyle(
-                                color: _statusColor(r.status),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          final pendingGroupStart = activeRegistrants.length;
-          final waitlistGroupStart =
-              activeRegistrants.length + pendingRegistrants.length;
-          final children = <Widget>[
-            if (hasGroups && activeRegistrants.isNotEmpty)
-              _buildGroupHeader(
-                context,
-                'Reservas activas (${activeRegistrants.length})',
-              ),
-            for (var i = 0; i < orderedRegistrants.length; i++) ...[
-              if (i > 0 && i != pendingGroupStart && i != waitlistGroupStart)
-                const Divider(height: 1),
-              if (hasPendingGroup && i == pendingGroupStart)
-                _buildGroupHeader(
-                  context,
-                  'Pendiente de aprobación (${pendingRegistrants.length})',
-                ),
-              if (hasWaitlist && i == waitlistGroupStart)
-                _buildGroupHeader(
-                  context,
-                  'Lista de espera (${waitlistedRegistrants.length})',
-                ),
-              buildItem(context, i),
-            ],
-          ];
-          final list = ListView(children: children);
-          if (!isSessionView) return list;
-          return Column(
-            children: [
-              _buildColumnHeader(context),
-              const Divider(height: 1),
-              Expanded(child: list),
+          return CustomScrollView(
+            slivers: [
+              _group(context, 'Reservas', activeRegistrants, columns: true),
+              if (pendingRegistrants.isNotEmpty)
+                _group(context, 'Solicitudes pendientes', pendingRegistrants),
+              if (waitlistedRegistrants.isNotEmpty)
+                _group(context, 'Lista de espera', waitlistedRegistrants),
             ],
           );
         },
