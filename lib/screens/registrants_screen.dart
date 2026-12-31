@@ -152,33 +152,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     }
   }
 
-  Future<void> _rejectPaymentProof(
-    Registrant r, {
-    required String packId,
-  }) async {
-    try {
-      await RegistrationService.rejectPaymentProof(
-        token: widget.token,
-        eventId: widget.eventId,
-        packId: packId,
-        userId: r.userId,
-      );
-      if (mounted) await _load();
-    } on AuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Ocurrió un error')));
-      }
-    }
-  }
-
   // Session registrants are shown as a table (see _buildColumnHeader) with
   // "Asistencia" and "Pago" as fixed-width columns - these widths are shared
   // between the header and every row so the icons line up underneath it.
@@ -367,12 +340,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
           null,
           'Ver comprobante',
           'Abre la captura de pago que subió el alumno.',
-        ),
-        (
-          Icons.cancel_outlined,
-          Colors.red.shade700,
-          'Rechazar comprobante',
-          'Borra esa captura y le da al alumno un plazo para subir una válida antes de perder su plaza. No lo elimina del evento.',
         ),
         (
           Icons.paid,
@@ -661,13 +628,6 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                   onPressed: () => showImageViewer(context, [
                     ApiConfig.mediaUrl(r.paymentProofUrl!),
                   ]),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.cancel_outlined),
-                  color: Colors.red.shade700,
-                  tooltip: 'Rechazar comprobante',
-                  onPressed: () =>
-                      _rejectPaymentProof(r, packId: widget.targetId),
                 ),
               ],
               if (_canToggleRegistrantPayment(r))
