@@ -165,13 +165,27 @@ class SignupActionButton extends StatelessWidget {
         onPressed: onToggleSignUp,
       );
     }
+    if (isSignedUp) {
+      final error = Theme.of(context).colorScheme.error;
+      return OutlinedButton(
+        onPressed: onToggleSignUp,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: error,
+          backgroundColor: Colors.transparent,
+          side: BorderSide(color: error),
+          shape: const StadiumBorder(),
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        ),
+        child: const Text('Cancelar reserva'),
+      );
+    }
     return _button(
       context,
-      icon: isSignedUp ? Icons.check_circle : Icons.check_circle_outline,
-      label: isSignedUp ? 'Cancelar' : defaultLabel,
+      icon: Icons.check_circle_outline,
+      label: defaultLabel,
       color: primary,
-      filled: !isSignedUp,
-      tooltip: isSignedUp ? 'Cancelar inscripción' : null,
+      filled: true,
       onPressed: onToggleSignUp,
     );
   }
