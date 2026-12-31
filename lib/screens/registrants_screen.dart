@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/registration_service.dart';
 import '../utils/session_format.dart';
 import '../widgets/image_viewer_dialog.dart';
+import '../widgets/reservation_request_buttons.dart';
 import 'public_profile_screen.dart';
 
 enum RegistrantsTargetType { session, pack }
@@ -340,7 +341,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
 
   void _showIconLegend() {
     final isSession = widget.targetType == RegistrantsTargetType.session;
-    final entries = <(IconData, Color?, String, String)>[
+    final entries = <(IconData?, Color?, String, String)>[
       if (isSession) ...[
         (
           Icons.check_circle,
@@ -380,15 +381,15 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
           'Alterna entre pagado y no pagado a mano.',
         ),
         (
-          Icons.check_circle_outline,
-          Colors.green.shade700,
-          'Aprobar solicitud',
+          null,
+          null,
+          'Aceptar',
           'Solo para packs que requieren aprobación manual: acepta la solicitud de inscripción.',
         ),
         (
-          Icons.cancel_outlined,
-          Colors.red.shade700,
-          'Rechazar solicitud',
+          null,
+          null,
+          'Rechazar',
           'Solo para packs que requieren aprobación manual: rechaza la solicitud de inscripción.',
         ),
         (
@@ -403,7 +404,7 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Qué hace cada icono?'),
+        title: const Text('¿Qué hace cada acción?'),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView.separated(
@@ -415,8 +416,10 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, color: color),
-                  const SizedBox(width: 12),
+                  if (icon != null) ...[
+                    Icon(icon, color: color),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -891,20 +894,11 @@ class _RegistrantsScreenState extends State<RegistrantsScreen> {
                                 ),
                               ),
                             )
-                          else ...[
-                            IconButton(
-                              icon: const Icon(Icons.check_circle_outline),
-                              color: Colors.green.shade700,
-                              tooltip: 'Aprobar solicitud',
-                              onPressed: () => _respondToRequest(r, true),
+                          else
+                            ReservationRequestButtons(
+                              onAccept: () => _respondToRequest(r, true),
+                              onReject: () => _respondToRequest(r, false),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.cancel_outlined),
-                              color: Colors.red.shade700,
-                              tooltip: 'Rechazar solicitud',
-                              onPressed: () => _respondToRequest(r, false),
-                            ),
-                          ],
                         ],
                         ...paymentButtons,
                         if (r.status == RegistrationStatus.confirmed)

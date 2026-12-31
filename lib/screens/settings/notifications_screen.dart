@@ -1,6 +1,7 @@
 import '../../constants/atryum_typography.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/atryum_controls.dart';
+import '../../widgets/reservation_request_buttons.dart';
 
 import '../../models/app_notification.dart';
 import '../../services/app_version_service.dart';
@@ -592,36 +593,14 @@ class _NotificationTileState extends State<_NotificationTile> {
     }
   }
 
+  bool get _hasPendingRequest =>
+      widget.notification.type == NotificationType.signupRequest &&
+      widget.notification.isPending == true &&
+      !_responded;
+
   Widget? get _trailing {
     final n = widget.notification;
-    if (n.type == NotificationType.signupRequest &&
-        n.isPending == true &&
-        !_responded) {
-      if (_isResponding) {
-        return const SizedBox(
-          height: 20,
-          width: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        );
-      }
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.check_circle_outline),
-            color: Colors.green.shade700,
-            tooltip: 'Aprobar',
-            onPressed: () => _respond(true),
-          ),
-          IconButton(
-            icon: const Icon(Icons.cancel_outlined),
-            color: Colors.red.shade700,
-            tooltip: 'Rechazar',
-            onPressed: () => _respond(false),
-          ),
-        ],
-      );
-    }
+    if (_hasPendingRequest) return null;
     if (n.type == NotificationType.bizumPaymentClaimed && !_responded) {
       if (_isResponding) {
         return const SizedBox(
@@ -677,6 +656,21 @@ class _NotificationTileState extends State<_NotificationTile> {
             _formatDate(notification.createdAt),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          if (_hasPendingRequest)
+            if (_isResponding)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            else
+              ReservationRequestButtons(
+                onAccept: () => _respond(true),
+                onReject: () => _respond(false),
+              ),
           if (showContactButton) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -690,7 +684,7 @@ class _NotificationTileState extends State<_NotificationTile> {
           ],
         ],
       ),
-      isThreeLine: showContactButton,
+      isThreeLine: showContactButton || _hasPendingRequest,
       trailing: _trailing,
     );
   }
